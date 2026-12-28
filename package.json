@@ -10,12 +10,16 @@
     "apps/*"
   ],
   "scripts": {
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "migrate": "npm run migrate --workspace apps/api",
     "build": "npm run build --workspaces --if-present",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm test --workspace apps/api"
+    "test": "npm test --workspace apps/api",
+    "test:e2e": "npm run test:e2e --workspace apps/web"
   },
   "devDependencies": {
     "oxlint": "^1.58.0",

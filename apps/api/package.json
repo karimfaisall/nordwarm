@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
-    "dev": "nest start --watch",
-    "start": "node dist/main.js",
+    "dev": "nest start --watch --env-file .env",
+    "start": "node --env-file-if-exists=.env dist/main.js",
     "migrate": "node-pg-migrate up --migrations-dir migrations --migration-file-language sql",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
@@ -29,6 +29,7 @@
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
     "@types/supertest": "^7.0.0",
+    "dotenv": "^17.0.0",
     "supertest": "^7.0.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",

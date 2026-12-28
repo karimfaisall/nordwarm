@@ -1,0 +1,7 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ['5432:5432']
+    volumes: ['./scripts/create-databases.sql:/docker-entrypoint-initdb.d/create-databases.sql:ro']
