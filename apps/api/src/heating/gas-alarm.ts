@@ -7,6 +7,8 @@ const GAS_SMELL = [
   /\bgas\b.*\b(smell|smells|leak|leaking|odou?r|escaping)\b/i,
   /(riech|geruch|stink).*gas/i,
   /gas.*(riech|geruch|stink|austritt|leck|ström)/i,
+  // Gas has no smell of its own. This is what suppliers add to it.
+  /\brotten eggs?\b|\bfaule[nr]? eiern?\b/i,
 ];
 
 export function mentionsGasSmell(message: string): boolean {

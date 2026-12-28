@@ -24,6 +24,8 @@ describe('mentionsGasSmell', () => {
     'There is a gas leak',
     'Es riecht im Keller nach Gas.',
     'Starker Gasgeruch im Flur',
+    'There is a smell of rotten eggs near the boiler.',
+    'Im Keller stinkt es nach faulen Eiern.',
   ])('reacts to "%s"', (message) => expect(mentionsGasSmell(message)).toBe(true));
 
   it.each(['My gas heating is off.', 'Meine Gasheizung ist aus.', 'The bathroom smells damp.'])(
