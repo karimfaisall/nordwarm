@@ -1,0 +1,50 @@
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--blue-dark);
+}
+
+.secondary {
+  border: 1px solid #d5deea;
+  background: var(--surface);
+}
+
+.secondary:hover {
+  background: var(--surface-soft);
+}
+
+.quiet {
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.quiet:hover {
+  color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .primary,
+  .secondary {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}

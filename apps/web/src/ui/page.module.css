@@ -1,0 +1,107 @@
+.page {
+  position: relative;
+  padding-bottom: 64px;
+}
+
+.picture {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 365px;
+  background: #e2f0fc url('/cabin.webp') right bottom / cover no-repeat;
+}
+
+.inner {
+  position: relative;
+  max-width: calc(1216px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.heading {
+  height: 238px;
+  padding-top: 43px;
+}
+
+.heading[data-intro] {
+  height: 278px;
+}
+
+.heading h1 {
+  max-width: 640px;
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 60px;
+  letter-spacing: -0.025em;
+}
+
+.page[data-untitled] .inner {
+  padding-top: 94px;
+}
+
+@media (max-width: 1000px) {
+  .heading h1 {
+    max-width: 520px;
+    font-size: 48px;
+    line-height: 52px;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .picture {
+    height: 291px;
+    background:
+      linear-gradient(#e4f0ff 32%, transparent 78%),
+      #e4f0ff url('/cabin.webp') right bottom / auto 205px no-repeat;
+  }
+
+  .heading {
+    height: 247px;
+    padding: 24px 5px 0;
+  }
+
+  .heading h1 {
+    max-width: 365px;
+    font-size: clamp(26px, 7.7vw, 31px);
+    line-height: 36px;
+  }
+
+  .heading:not([data-intro]) {
+    height: 142px;
+  }
+
+  .heading:not([data-intro]) h1 {
+    max-width: 290px;
+  }
+
+  .page:has(.heading:not([data-intro])) .picture {
+    height: 158px;
+    background-size:
+      auto,
+      auto 158px;
+  }
+
+  .page[data-picture='not-on-phones'] .picture {
+    display: none;
+  }
+
+  .page[data-picture='not-on-phones'] .inner {
+    padding-top: 18px;
+  }
+
+  .page[data-picture='not-on-phones'] .heading {
+    height: auto;
+    padding: 8px 5px 16px;
+  }
+
+  .page[data-picture='not-on-phones'] .heading[data-intro] {
+    display: none;
+  }
+
+  .page[data-picture='not-on-phones'] .heading h1 {
+    font-size: 28px;
+  }
+}

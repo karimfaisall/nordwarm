@@ -1,0 +1,92 @@
+:root {
+  --text: #0f2342;
+  --text-soft: #344b69;
+  --text-muted: #50647c;
+  --blue: #185be8;
+  --blue-dark: #124bc4;
+  --blue-tint: #e9f0ff;
+  --green: #08794f;
+  --green-tint: #e1f6ed;
+  --red: #b3162a;
+  --red-tint: #fde8ea;
+  --rust: #b3440c;
+  --orange: #e08a3c;
+  --orange-tint: #ffefdf;
+  --purple: #703fc3;
+  --purple-tint: #f0ebff;
+  --page: #f2f6fb;
+  --surface: #fff;
+  --surface-soft: #f0f4f9;
+  --line: #e1e8f1;
+
+  --font-title: 'DM Sans Variable', sans-serif;
+  --font-text: 'Inter Variable', sans-serif;
+  --gutter: 24px;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.5 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-title);
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 3s !important;
+    transition: none !important;
+  }
+}
