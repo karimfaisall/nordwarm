@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+.env
+.env.local
+__pycache__/
+.venv/
+test-results/
+playwright-report/
+next-env.d.ts
+.DS_Store
