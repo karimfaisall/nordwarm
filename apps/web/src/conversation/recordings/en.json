@@ -1,0 +1,236 @@
+[
+  {
+    "id": "25107989-867d-4bf7-a750-b161b8adea27",
+    "language": "en",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "active",
+      "manual": "pending",
+      "price": "pending",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "My heating is off and shows an error."
+      }
+    ]
+  },
+  {
+    "id": "25107989-867d-4bf7-a750-b161b8adea27",
+    "language": "en",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "active",
+      "price": "pending",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "My heating is off and shows an error."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      }
+    ]
+  },
+  {
+    "id": "25107989-867d-4bf7-a750-b161b8adea27",
+    "language": "en",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "pending",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "My heating is off and shows an error."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      }
+    ]
+  },
+  {
+    "id": "25107989-867d-4bf7-a750-b161b8adea27",
+    "language": "en",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "active",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "My heating is off and shows an error."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      }
+    ]
+  },
+  {
+    "id": "25107989-867d-4bf7-a750-b161b8adea27",
+    "language": "en",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "done",
+      "approval": "active",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "My heating is off and shows an error."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      },
+      {
+        "type": "price_checked",
+        "covered": false,
+        "priceEur": 180
+      }
+    ]
+  },
+  {
+    "id": "25107989-867d-4bf7-a750-b161b8adea27",
+    "language": "en",
+    "phase": "awaiting_approval",
+    "serverStopped": false,
+    "needsAdvance": false,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "done",
+      "approval": "waiting",
+      "booking": "pending"
+    },
+    "proposal": {
+      "article": "pump_blocked",
+      "covered": false,
+      "priceEur": 180,
+      "slot": {
+        "date": "2026-12-31",
+        "toHour": 11,
+        "fromHour": 9
+      }
+    },
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "My heating is off and shows an error."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      },
+      {
+        "type": "price_checked",
+        "covered": false,
+        "priceEur": 180
+      },
+      {
+        "type": "approval_requested",
+        "slot": {
+          "date": "2026-12-31",
+          "toHour": 11,
+          "fromHour": 9
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,236 @@
+[
+  {
+    "id": "74670ec7-f3d7-46aa-b8e3-8fef3a8f89f5",
+    "language": "de",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "active",
+      "manual": "pending",
+      "price": "pending",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "Meine Heizung ist aus und zeigt einen Fehler an."
+      }
+    ]
+  },
+  {
+    "id": "74670ec7-f3d7-46aa-b8e3-8fef3a8f89f5",
+    "language": "de",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "active",
+      "price": "pending",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "Meine Heizung ist aus und zeigt einen Fehler an."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      }
+    ]
+  },
+  {
+    "id": "74670ec7-f3d7-46aa-b8e3-8fef3a8f89f5",
+    "language": "de",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "pending",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "Meine Heizung ist aus und zeigt einen Fehler an."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      }
+    ]
+  },
+  {
+    "id": "74670ec7-f3d7-46aa-b8e3-8fef3a8f89f5",
+    "language": "de",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "active",
+      "approval": "pending",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "Meine Heizung ist aus und zeigt einen Fehler an."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      }
+    ]
+  },
+  {
+    "id": "74670ec7-f3d7-46aa-b8e3-8fef3a8f89f5",
+    "language": "de",
+    "phase": "working",
+    "serverStopped": false,
+    "needsAdvance": true,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "done",
+      "approval": "active",
+      "booking": "pending"
+    },
+    "proposal": null,
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "Meine Heizung ist aus und zeigt einen Fehler an."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      },
+      {
+        "type": "price_checked",
+        "covered": false,
+        "priceEur": 180
+      }
+    ]
+  },
+  {
+    "id": "74670ec7-f3d7-46aa-b8e3-8fef3a8f89f5",
+    "language": "de",
+    "phase": "awaiting_approval",
+    "serverStopped": false,
+    "needsAdvance": false,
+    "device": {
+      "errorCode": "K21",
+      "pressureBar": 1.5,
+      "boughtIn": 2017,
+      "warrantyValid": false
+    },
+    "steps": {
+      "device": "done",
+      "manual": "done",
+      "price": "done",
+      "approval": "waiting",
+      "booking": "pending"
+    },
+    "proposal": {
+      "article": "pump_blocked",
+      "covered": false,
+      "priceEur": 180,
+      "slot": {
+        "date": "2026-12-31",
+        "toHour": 11,
+        "fromHour": 9
+      }
+    },
+    "timeline": [
+      {
+        "type": "customer_said",
+        "text": "Meine Heizung ist aus und zeigt einen Fehler an."
+      },
+      {
+        "type": "device_read",
+        "errorCode": "K21",
+        "warrantyValid": false
+      },
+      {
+        "type": "manual_checked",
+        "article": "pump_blocked",
+        "needsTechnician": true
+      },
+      {
+        "type": "price_checked",
+        "covered": false,
+        "priceEur": 180
+      },
+      {
+        "type": "approval_requested",
+        "slot": {
+          "date": "2026-12-31",
+          "toHour": 11,
+          "fromHour": 9
+        }
+      }
+    ]
+  }
+]
