@@ -11,4 +11,4 @@ The price: a step can run twice if the server dies after calling the model and b
 saving. That costs a fraction of a cent here. A step with an effect outside this database,
 such as an email, would need an idempotency key first.
 
-With several workflows, or timers that run for days, I would switch to an engine.
+With several workflows, or timers that run for days, an engine is the better choice.
