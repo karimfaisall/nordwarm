@@ -1,0 +1,121 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 23px);
+  margin-top: 23px;
+  padding-top: 31px;
+  border-top: 1px solid var(--line);
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.steps li:not(:last-child) {
+  flex: 1;
+  padding-bottom: 41px;
+}
+
+.steps li:not(:last-child)::before {
+  position: absolute;
+  top: 44px;
+  bottom: 0;
+  left: 21px;
+  border-left: 2px dashed #c9d4e2;
+  content: '';
+}
+
+.steps li[data-status='done']:not(:last-child)::before {
+  border-left: 2px solid #8fd0b4;
+}
+
+.steps li > div {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 15.5px;
+  line-height: 24px;
+}
+
+.steps strong {
+  display: block;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.steps li[data-status='active'] strong,
+.steps li[data-status='waiting'] strong {
+  color: var(--blue);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+  color: var(--blue);
+}
+
+.steps li[data-status='done'] .mark {
+  color: var(--green);
+}
+
+.steps li[data-status='refused'] .mark {
+  color: var(--red);
+}
+
+.mark :global(.lucide-circle-check),
+.mark :global(.lucide-circle-x) {
+  fill: currentColor;
+}
+
+.mark :global(.lucide-circle-check) path,
+.mark :global(.lucide-circle-x) path {
+  stroke: #fff;
+}
+
+.empty {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #c3cfde;
+  border-radius: 50%;
+}
+
+@media (max-width: 760px) {
+  .steps {
+    height: auto;
+    margin-top: 0;
+    padding-top: 14px;
+    border: 0;
+  }
+
+  .steps li {
+    gap: 12px;
+  }
+
+  .steps li:not(:last-child) {
+    padding-bottom: 22px;
+  }
+
+  .steps li:not(:last-child)::before {
+    top: 38px;
+    left: 18px;
+  }
+
+  .steps li > div {
+    font-size: 13.5px;
+    line-height: 21px;
+  }
+
+  .steps strong {
+    font-size: 15.5px;
+  }
+
+  .mark {
+    height: 38px;
+  }
+}

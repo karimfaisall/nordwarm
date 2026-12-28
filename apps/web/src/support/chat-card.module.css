@@ -1,0 +1,279 @@
+.card {
+  padding-bottom: 18px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 23px;
+}
+
+.input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 77px;
+  padding: 12px 25px 12px 21px;
+  border: 1px solid #c9d5e5;
+  border-radius: 13px;
+  background: #f9fbfd;
+  cursor: text;
+}
+
+.input:focus-within {
+  border-color: var(--blue);
+}
+
+.input textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 120px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  resize: none;
+  field-sizing: content;
+}
+
+.input svg {
+  color: var(--text-muted);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 20px 0 18px;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.bubble[data-from='customer'] {
+  align-self: flex-end;
+  background: var(--blue-tint);
+}
+
+.bubble[data-from='success'] {
+  background: var(--green-tint);
+  color: var(--green);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.status svg {
+  width: 20px;
+  height: 20px;
+}
+
+.status[data-tone='blue'] {
+  color: var(--blue);
+}
+
+.status[data-tone='green'] {
+  color: var(--green);
+}
+
+.status[data-tone='red'] {
+  color: var(--red);
+}
+
+.status[data-tone='rust'] {
+  color: var(--rust);
+}
+
+.failed {
+  margin-top: 14px;
+  color: var(--red);
+  font-weight: 500;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.actions button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.actions button:last-child {
+  margin-left: 18px;
+}
+
+.actions button:first-child {
+  padding-right: 18px;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.actions button > span:nth-child(2) {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+.actions strong {
+  display: block;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.actions button:hover strong {
+  color: var(--blue);
+}
+
+.actions button > svg {
+  color: var(--text-muted);
+}
+
+.crashOnPhones {
+  display: none;
+}
+
+.recordingLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 22px 5px 14px;
+  border-radius: 20px;
+  background: var(--orange-tint);
+  color: var(--rust);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recording {
+  margin-top: 16px;
+  color: var(--rust);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.track {
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: #d6e3f7;
+}
+
+.track div {
+  position: relative;
+  min-width: 10px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--blue);
+  transition: width 0.4s;
+}
+
+.track div::after {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  content: '';
+}
+
+@media (max-width: 760px) {
+  .form {
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .input {
+    min-height: 72px;
+    padding: 10px 16px 10px 15px;
+  }
+
+  .input textarea,
+  .bubble {
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .bubble {
+    max-width: 90%;
+  }
+
+  .messages {
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .actions {
+    padding-top: 10px;
+  }
+
+  .actions[data-started] {
+    display: none;
+  }
+
+  .actions button {
+    flex-direction: column;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .actions button:first-child {
+    padding-right: 8px;
+  }
+
+  .actions button:last-child {
+    margin-left: 8px;
+  }
+
+  .actions button > span:first-child {
+    width: 24px;
+    height: 24px;
+    background: none;
+  }
+
+  .actions button > span:nth-child(2) {
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .actions strong {
+    font-size: 15px;
+    line-height: 25px;
+  }
+
+  .actions button > svg {
+    display: none;
+  }
+
+  .crashOnPhones {
+    display: flex;
+  }
+}

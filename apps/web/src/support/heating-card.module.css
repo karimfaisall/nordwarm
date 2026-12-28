@@ -1,0 +1,97 @@
+.card {
+  position: relative;
+  min-height: 203px;
+  padding: 23px 30px 16px 166px;
+}
+
+.card > :first-child > svg {
+  display: none;
+}
+
+.picture {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  width: 116px;
+  height: 174px;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px 0;
+  max-width: 446px;
+  margin-top: 17px;
+}
+
+.values > div {
+  display: grid;
+  grid-template-columns: 29px 1fr;
+  line-height: 23px;
+}
+
+.values svg {
+  align-self: center;
+  color: var(--text-muted);
+}
+
+.values dt {
+  color: var(--text-muted);
+  font-size: 15.5px;
+}
+
+.values dd {
+  grid-column: 2;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.values [data-fault] svg,
+.values [data-fault] dd {
+  color: var(--rust);
+}
+
+@media (max-width: 760px) {
+  .card {
+    min-height: 0;
+    padding: 18px 17px;
+  }
+
+  .card[data-folded] > :first-child > svg {
+    display: block;
+  }
+
+  .picture {
+    top: 56px;
+    left: 12px;
+    width: 84px;
+    height: 126px;
+  }
+
+  .values {
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-width: none;
+    margin: 6px 0 0 94px;
+  }
+
+  .values > div {
+    display: flex;
+    justify-content: space-between;
+    line-height: 32px;
+  }
+
+  .values svg {
+    display: none;
+  }
+
+  .values dt {
+    font-size: 14.5px;
+  }
+
+  .values dd {
+    font-size: 16px;
+  }
+}
