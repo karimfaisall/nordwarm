@@ -1,0 +1,28 @@
+import { z } from 'zod';
+
+const schema = z
+  .object({
+    PORT: z.coerce.number().default(4000),
+    DATABASE_URL: z.string().min(1),
+    /** `scripted` needs no key and always follows the happy path. */
+    MODEL: z.enum(['scripted', 'openai-compatible']).default('scripted'),
+    MODEL_BASE_URL: z.url().optional(),
+    MODEL_API_KEY: z.string().default(''),
+    MODEL_NAME: z.string().optional(),
+    MODEL_TIMEOUT_MS: z.coerce.number().default(20_000),
+    /** Defaults are Cloudflare's: 10,000 free neurons a day, prices for Gemma 4 26B. */
+    MODEL_DAILY_UNITS: z.coerce.number().default(9_000),
+    MODEL_UNITS_PER_M_INPUT: z.coerce.number().default(9_091),
+    MODEL_UNITS_PER_M_OUTPUT: z.coerce.number().default(27_273),
+  })
+  .refine((env) => env.MODEL === 'scripted' || (env.MODEL_BASE_URL && env.MODEL_NAME), {
+    message: 'MODEL_BASE_URL and MODEL_NAME are required when MODEL is openai-compatible',
+  });
+
+export type Config = z.infer<typeof schema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv): Config {
+  const result = schema.safeParse(env);
+  if (!result.success) throw new Error(`Invalid configuration\n${z.prettifyError(result.error)}`);
+  return result.data;
+}
