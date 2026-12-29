@@ -34,6 +34,8 @@ MODEL_API_KEY=<token>
 MODEL_NAME=@cf/google/gemma-4-26b-a4b-it
 ```
 
+[docs/hosting.md](docs/hosting.md) shows how to put the demo online for free.
+
 ## Find your way around
 
 | Folder               | What is in it                                                                          |
