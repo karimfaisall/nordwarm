@@ -7,7 +7,8 @@ and Cloudflare Workers AI for the model.
    the tables from your computer with the direct one:
    `DATABASE_URL="<direct connection string>" npm run migrate`
 2. **Cloudflare:** create an API token that may only use Workers AI.
-3. **Vercel, API:** import the repository with the root directory `apps/api`.
+3. **Vercel, API:** import the repository with the root directory `apps/api`. The framework
+   and the region are set in `apps/api/vercel.json`.
 
    | Variable                      | Value                                                              |
    | ----------------------------- | ------------------------------------------------------------------ |
