@@ -1,5 +1,5 @@
 import type { ArticleId, Slot } from '@nordwarm/contracts';
-import { weekday } from './format';
+import { cents, duration, weekday } from './format';
 
 const problems: Record<ArticleId, string> = {
   low_pressure: 'Water pressure too low',
@@ -161,6 +161,24 @@ export const en = {
     handedOver: 'Passed on to a colleague',
     emergency: 'Gas alarm raised',
     resumed: 'Server restarted · Continued where it stopped',
+  },
+
+  trace: {
+    title: 'How the agent worked',
+    total: (steps: number, ms: number, usd: number) =>
+      `${steps} steps, ${duration(ms, 'en')}, ${cents(usd, 'en')} cents for the model`,
+    step: 'Step',
+    time: 'Time',
+    cost: 'Cost',
+    duration: (ms: number) => duration(ms, 'en'),
+    cents: (usd: number) => `${cents(usd, 'en')} ct`,
+    picked: 'Model picked a tool',
+    answered: 'Model wrote an answer',
+    blocked: 'Model answer blocked',
+    tool: 'Tool ran',
+    refused: 'Tool refused',
+    rule: 'Fixed rule',
+    restart: 'Server restarted',
   },
 
   gas: {

@@ -63,6 +63,19 @@ export type TimelineEntry =
   | { type: 'emergency' }
   | { type: 'resumed' };
 
+/** One finished step of the agent, with names as they are in the code. */
+export type TraceStep = { durationMs: number } & (
+  | {
+      type: 'model';
+      result: 'picked_tools' | 'answered' | 'reply_blocked';
+      tools: string[];
+      costUsd: number;
+    }
+  | { type: 'tool'; name: string; refused: boolean }
+  | { type: 'rule'; name: 'check_price' | 'request_approval' | 'book_visit' | 'give_up' }
+  | { type: 'restart' }
+);
+
 export type Phase =
   'working' | 'idle' | 'awaiting_approval' | 'booked' | 'refused' | 'handed_over' | 'emergency';
 
@@ -89,6 +102,7 @@ export interface ConversationView {
   steps: Record<AgentStep, StepStatus>;
   proposal: VisitProposal | null;
   timeline: TimelineEntry[];
+  trace: TraceStep[];
 }
 
 export type ErrorCode =

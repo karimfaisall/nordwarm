@@ -14,6 +14,7 @@ const schema = z
     MODEL_DAILY_UNITS: z.coerce.number().default(9_000),
     MODEL_UNITS_PER_M_INPUT: z.coerce.number().default(9_091),
     MODEL_UNITS_PER_M_OUTPUT: z.coerce.number().default(27_273),
+    MODEL_USD_PER_UNIT: z.coerce.number().default(0.000_011),
   })
   .refine((env) => env.MODEL === 'scripted' || (env.MODEL_BASE_URL && env.MODEL_NAME), {
     message: 'MODEL_BASE_URL and MODEL_NAME are required when MODEL is openai-compatible',

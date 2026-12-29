@@ -11,6 +11,7 @@ import type { StoredConversation } from './conversation.repository.js';
 import type { JournalEvent } from './journal.js';
 import { nextStep } from './next-step.js';
 import { isAwaitingApproval, replay, type ConversationState } from './state.js';
+import { toTrace } from './trace.js';
 
 export function toView(conversation: StoredConversation): ConversationView {
   const { id, language, deviceId, journal, serverStopped } = conversation;
@@ -29,6 +30,7 @@ export function toView(conversation: StoredConversation): ConversationView {
     steps: stepsOf(state, isWorking),
     proposal: proposalOf(state),
     timeline: journal.flatMap((event) => toEntry(event, state, device) ?? []),
+    trace: toTrace(journal),
   };
 }
 

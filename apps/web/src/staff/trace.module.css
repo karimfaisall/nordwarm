@@ -1,0 +1,82 @@
+.card {
+  grid-column: 1 / -1;
+}
+
+.total {
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+.steps {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+
+.steps th {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.steps th,
+.steps td {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps th:first-child,
+.steps td:first-child {
+  width: 100%;
+  padding-right: 12px;
+  text-align: left;
+  white-space: normal;
+}
+
+.steps :is(th, td):last-child {
+  min-width: 104px;
+  padding-left: 16px;
+}
+
+.steps tr:last-child td {
+  border-bottom: 0;
+}
+
+.steps tr[data-type='model'] td:first-child {
+  font-weight: 600;
+}
+
+.steps code {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font:
+    400 13.5px/20px ui-monospace,
+    monospace;
+}
+
+@media (max-width: 760px) {
+  .steps {
+    font-size: 14.5px;
+  }
+
+  .steps td:first-child {
+    line-height: 24px;
+  }
+
+  .steps code {
+    display: table;
+    margin-left: 0;
+  }
+
+  .steps :is(th, td):last-child {
+    min-width: 72px;
+  }
+}

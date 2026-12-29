@@ -22,13 +22,15 @@ async function post(path: string, body: object = {}): Promise<ConversationView> 
   return response.json() as Promise<ConversationView>;
 }
 
+const visible = (view: ConversationView) => JSON.stringify({ ...view, trace: [] });
+
 for (const [language, message] of Object.entries(messages)) {
   let view = await post('', { language, message });
   const frames = [view];
   while (view.needsAdvance) {
     view = await post(`/${view.id}/advance`);
     // Steps that change nothing a visitor can see would look like a stuck recording.
-    if (JSON.stringify(view) !== JSON.stringify(frames.at(-1))) frames.push(view);
+    if (visible(view) !== visible(frames.at(-1)!)) frames.push(view);
   }
   const file = new URL(`../src/conversation/recordings/${language}.json`, import.meta.url);
   await writeFile(file, `${JSON.stringify(frames, null, 2)}\n`);

@@ -20,6 +20,10 @@ words anyway, [the reply is not sent](../apps/api/src/agent/reply-guard.ts).
 **Gas is not a question for a model.** A message about a gas smell raises the alarm
 before any model call, even when the daily budget is used up.
 
+**Every step leaves a trace.** The journal also keeps how long each step took and what the
+model call cost. The staff page lists them under "How the agent worked", including answers
+that were blocked and tools that were refused.
+
 The reasons behind the bigger choices are in [decisions](decisions).
 
 ## Known limits

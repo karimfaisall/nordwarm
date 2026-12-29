@@ -29,6 +29,7 @@ export class AppModule {
               dailyUnits: config.MODEL_DAILY_UNITS,
               unitsPerMillionInputTokens: config.MODEL_UNITS_PER_M_INPUT,
               unitsPerMillionOutputTokens: config.MODEL_UNITS_PER_M_OUTPUT,
+              usdPerUnit: config.MODEL_USD_PER_UNIT,
             }),
         },
         ConversationRepository,

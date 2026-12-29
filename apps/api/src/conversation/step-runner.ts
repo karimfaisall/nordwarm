@@ -58,13 +58,15 @@ export class StepRunner {
 
   private async askModel({ journal, language, device }: StepContext): Promise<JournalEvent[]> {
     const turn = await this.model.complete(toTranscript(journal, language, device), [...tools]);
-    await this.budget.record(turn.usage);
+    const costUsd = await this.budget.charge(turn.usage);
 
-    if (turn.toolCalls.length > 0) return [{ type: 'model_called_tools', calls: turn.toolCalls }];
+    if (turn.toolCalls.length > 0) {
+      return [{ type: 'model_called_tools', calls: turn.toolCalls, costUsd }];
+    }
 
     const problem = checkReply(turn.text, language, systemPrompt(language));
-    if (problem) return [{ type: 'reply_rejected', problem }];
-    return [{ type: 'agent_replied', text: turn.text }];
+    if (problem) return [{ type: 'reply_rejected', problem, costUsd }];
+    return [{ type: 'agent_replied', text: turn.text, costUsd }];
   }
 }
 

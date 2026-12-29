@@ -6,3 +6,13 @@ export function weekday(date: string, language: Language): string {
     new Date(date),
   );
 }
+
+export function duration(ms: number, language: Language): string {
+  if (ms < 1000) return `${ms} ms`;
+  return `${(ms / 1000).toLocaleString(language, { maximumFractionDigits: 1 })} s`;
+}
+
+/** One model call costs far less than a cent, so rounding to whole cents would show nothing. */
+export function cents(usd: number, language: Language): string {
+  return (usd * 100).toLocaleString(language, { maximumSignificantDigits: 2 });
+}

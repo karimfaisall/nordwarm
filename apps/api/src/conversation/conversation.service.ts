@@ -83,6 +83,7 @@ export class ConversationService {
    */
   async advance(id: string): Promise<ConversationView> {
     const worker = crypto.randomUUID();
+    const startedAt = performance.now();
     const claim = await this.conversations.claim(id, worker, this.leaseSeconds);
     if (!claim) return this.get(id);
 
@@ -91,7 +92,13 @@ export class ConversationService {
       const events: JournalEvent[] = claim.tookOver
         ? [{ type: 'resumed' }]
         : await this.runNextStep(conversation);
-      await this.conversations.commit(id, worker, conversation.journal.length, events);
+      const durationMs = Math.round(performance.now() - startedAt);
+      await this.conversations.commit(
+        id,
+        worker,
+        conversation.journal.length,
+        events.map((event) => ({ ...event, durationMs })),
+      );
     } catch (error) {
       await this.conversations.release(id, worker);
       if (!(error instanceof JournalConflict)) throw error;

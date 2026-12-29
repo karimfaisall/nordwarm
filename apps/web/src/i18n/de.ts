@@ -1,6 +1,6 @@
 import type { ArticleId, Slot } from '@nordwarm/contracts';
 import type { Dictionary } from './en';
-import { weekday } from './format';
+import { cents, duration, weekday } from './format';
 
 const problems: Record<ArticleId, string> = {
   low_pressure: 'Wasserdruck zu niedrig',
@@ -162,6 +162,24 @@ export const de: Dictionary = {
     handedOver: 'An das Team übergeben',
     emergency: 'Gasalarm ausgelöst',
     resumed: 'Server neu gestartet · An derselben Stelle fortgesetzt',
+  },
+
+  trace: {
+    title: 'So hat der Agent gearbeitet',
+    total: (steps, ms, usd) =>
+      `${steps} Schritte, ${duration(ms, 'de')}, ${cents(usd, 'de')} Cent für das Modell`,
+    step: 'Schritt',
+    time: 'Dauer',
+    cost: 'Kosten',
+    duration: (ms) => duration(ms, 'de'),
+    cents: (usd) => `${cents(usd, 'de')} ct`,
+    picked: 'Modell wählt ein Werkzeug',
+    answered: 'Modell schreibt eine Antwort',
+    blocked: 'Antwort des Modells gestoppt',
+    tool: 'Werkzeug ausgeführt',
+    refused: 'Werkzeug abgelehnt',
+    rule: 'Feste Regel',
+    restart: 'Server neu gestartet',
   },
 
   gas: {

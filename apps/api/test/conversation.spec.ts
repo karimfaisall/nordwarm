@@ -144,3 +144,38 @@ describe('limits', () => {
     expect(view.phase).toBe('handed_over');
   });
 });
+
+describe('the trace', () => {
+  it('lists every step with what the model calls cost', async () => {
+    app = await TestApp.start(new FakeModel(findsBlockedPump));
+
+    const { trace } = await app.settle(await app.startConversation());
+
+    expect(trace.map((step) => ('name' in step ? step.name : step.type))).toEqual([
+      'model',
+      'read_device',
+      'model',
+      'search_manual',
+      'model',
+      'propose_visit',
+      'check_price',
+      'request_approval',
+    ]);
+    // 1,000 tokens in and 100 out, at Cloudflare's price for Gemma 4 26B.
+    expect(trace[0]).toMatchObject({ tools: ['read_device'], costUsd: expect.closeTo(0.00013) });
+  });
+
+  it('shows what was blocked', async () => {
+    const model = new FakeModel([{ tool: 'propose_visit' }, 'It is free!', 'How can I help?']);
+    app = await TestApp.start(model);
+
+    const { trace } = await app.settle(await app.startConversation('Book a visit now.'));
+
+    expect(trace).toMatchObject([
+      { type: 'model', result: 'picked_tools' },
+      { type: 'tool', name: 'propose_visit', refused: true },
+      { type: 'model', result: 'reply_blocked' },
+      { type: 'model', result: 'answered' },
+    ]);
+  });
+});
