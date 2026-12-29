@@ -136,6 +136,44 @@ describe('limits', () => {
     expect(response.body.code).toBe('daily_limit_reached');
   });
 
+  it('stops one visitor without stopping the others', async () => {
+    const websiteKey = crypto.randomUUID();
+    app = await TestApp.start(new FakeModel([]), {
+      VISITOR_DAILY_CONVERSATIONS: '2',
+      WEBSITE_KEY: websiteKey,
+    });
+    const start = async (address: string, message = 'My heating is off.') => {
+      const { status, body } = await app
+        .request()
+        .post('/conversations')
+        .set({ 'x-visitor-address': address, 'x-website-key': websiteKey })
+        .send({ language: 'en', message });
+      return status === 201 ? 'started' : body.code;
+    };
+
+    expect(await start('192.0.2.1')).toBe('started');
+    expect(await start('192.0.2.1')).toBe('started');
+    expect(await start('192.0.2.1')).toBe('visitor_limit_reached');
+    expect(await start('192.0.2.1', 'I smell gas!')).toBe('started');
+    expect(await start('192.0.2.2')).toBe('started');
+  });
+
+  it('does not believe addresses from anyone but the website', async () => {
+    app = await TestApp.start(new FakeModel([]), {
+      VISITOR_DAILY_CONVERSATIONS: '1',
+      WEBSITE_KEY: 'secret',
+    });
+    const start = (address: string) =>
+      app
+        .request()
+        .post('/conversations')
+        .set({ 'x-visitor-address': address, 'x-website-key': 'guess' })
+        .send({ language: 'en', message: 'My heating is off.' });
+    await start('192.0.2.3');
+
+    expect((await start('192.0.2.4')).body.code).toBe('visitor_limit_reached');
+  });
+
   it('gives up on a model that only calls tools', async () => {
     app = await TestApp.start(new FakeModel(Array(7).fill({ tool: 'read_device' })));
 

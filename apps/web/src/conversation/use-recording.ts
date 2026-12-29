@@ -4,7 +4,7 @@ import { recordings } from './recordings';
 
 const FRAME_MS = 1_800;
 
-export type RecordingReason = 'limit_reached' | 'unavailable';
+export type RecordingReason = 'limit_reached' | 'visitor_limit_reached' | 'unavailable';
 
 /** Plays a saved conversation for visitors who can't have a live one. */
 export function useRecording() {

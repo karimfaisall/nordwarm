@@ -189,8 +189,11 @@ export const en = {
 
   recording: {
     label: 'Recorded',
-    limitReached: 'Daily limit reached',
-    unavailable: 'The AI is not available right now',
+    reasons: {
+      limit_reached: 'Daily limit reached',
+      visitor_limit_reached: 'You have used all your conversations for today',
+      unavailable: 'The AI is not available right now',
+    },
   },
 
   results: {

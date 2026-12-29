@@ -110,6 +110,7 @@ export type ErrorCode =
   | 'not_found'
   | 'not_possible_now'
   | 'daily_limit_reached'
+  | 'visitor_limit_reached'
   | 'model_unavailable';
 
 export interface ApiError {

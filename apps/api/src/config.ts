@@ -15,6 +15,10 @@ const schema = z
     MODEL_UNITS_PER_M_INPUT: z.coerce.number().default(9_091),
     MODEL_UNITS_PER_M_OUTPUT: z.coerce.number().default(27_273),
     MODEL_USD_PER_UNIT: z.coerce.number().default(0.000_011),
+    /** How many conversations one visitor may start per day. No limit if missing. */
+    VISITOR_DAILY_CONVERSATIONS: z.coerce.number().int().positive().optional(),
+    /** Shared with the website, which proves with it that it names the real visitor. */
+    WEBSITE_KEY: z.string().default(''),
   })
   .refine((env) => env.MODEL === 'scripted' || (env.MODEL_BASE_URL && env.MODEL_NAME), {
     message: 'MODEL_BASE_URL and MODEL_NAME are required when MODEL is openai-compatible',

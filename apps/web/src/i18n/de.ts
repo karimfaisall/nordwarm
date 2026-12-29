@@ -190,8 +190,11 @@ export const de: Dictionary = {
 
   recording: {
     label: 'Aufzeichnung',
-    limitReached: 'Tageslimit erreicht',
-    unavailable: 'Die KI ist gerade nicht erreichbar',
+    reasons: {
+      limit_reached: 'Tageslimit erreicht',
+      visitor_limit_reached: 'Sie haben alle Gespräche für heute verbraucht',
+      unavailable: 'Die KI ist gerade nicht erreichbar',
+    },
   },
 
   results: {

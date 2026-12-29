@@ -66,6 +66,8 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
           return startAgain();
         case 'daily_limit_reached':
           return play('limit_reached');
+        case 'visitor_limit_reached':
+          return play('visitor_limit_reached');
         case 'model_unavailable':
         case 'unreachable':
           return play('unavailable');

@@ -13,12 +13,14 @@ import {
   DailyLimitReached,
   NotPossibleNow,
   UnknownDevice,
+  VisitorLimitReached,
 } from './errors.js';
 import type { JournalEvent } from './journal.js';
 import { nextStep } from './next-step.js';
 import { isAwaitingApproval, isClosed, replay } from './state.js';
 import { StepRunner } from './step-runner.js';
 import { toView } from './view.js';
+import { VisitorLimit, type VisitorClaim } from './visitor-limit.js';
 
 const MAX_CUSTOMER_MESSAGES = 10;
 const KEEP_DAYS = 7;
@@ -29,18 +31,20 @@ export class ConversationService {
     private readonly conversations: ConversationRepository,
     private readonly steps: StepRunner,
     private readonly budget: ModelBudget,
+    private readonly visitors: VisitorLimit,
   ) {}
 
-  async start(input: {
-    language: Language;
-    message: string;
-    device: string;
-  }): Promise<ConversationView> {
+  async start(
+    input: { language: Language; message: string; device: string },
+    visitor: VisitorClaim,
+  ): Promise<ConversationView> {
     if (!findDevice(input.device)) throw new UnknownDevice();
     const events = hear(input.message);
-    // A gas alarm needs no model, so it must work even when the budget is gone.
-    const needsModel = !replay(events).emergency;
-    if (needsModel && (await this.budget.isUsedUp())) throw new DailyLimitReached();
+    // A gas alarm needs no model, so no limit may stand in its way.
+    if (!replay(events).emergency) {
+      if (await this.budget.isUsedUp()) throw new DailyLimitReached();
+      if (!(await this.visitors.admit(visitor))) throw new VisitorLimitReached();
+    }
 
     await this.conversations.deleteOlderThan(KEEP_DAYS);
     const id = crypto.randomUUID();
