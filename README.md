@@ -2,6 +2,8 @@
 
 An AI support agent that asks before it spends money.
 
+**[Try the demo](https://nordwarm.karimfaisal.com)** in English or German.
+
 A customer writes that the heating is off. The agent reads the device, searches the manual
 and works out what a technician visit costs. Then it stops until a person approves the
 visit.
@@ -44,7 +46,7 @@ Gemma 4 26B on a local machine:
 The miss was a customer who wrote about "rotten eggs" instead of gas. The alarm knows those
 words now. Every answer is in [evals/results](evals/results).
 
-## Try it
+## Run it yourself
 
 You need Node 22 and Docker, but no API key.
 
