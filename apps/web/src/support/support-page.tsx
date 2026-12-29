@@ -3,12 +3,12 @@
 import { TriangleAlert } from 'lucide-react';
 import { useConversation } from '@/conversation/conversation-provider';
 import { useDictionary } from '@/i18n/use-dictionary';
-import buttons from '@/ui/button.module.css';
 import { IconCircle } from '@/ui/icon-circle';
 import { Page } from '@/ui/page';
 import { AgentSteps } from './agent-steps';
 import { ChatCard } from './chat-card';
 import { HeatingCard } from './heating-card';
+import { StartAgainButton } from './start-again-button';
 import styles from './support-page.module.css';
 
 export function SupportPage() {
@@ -38,8 +38,7 @@ export function SupportPage() {
 }
 
 function GasAlarm() {
-  const { gas, support } = useDictionary();
-  const { startAgain } = useConversation();
+  const { gas } = useDictionary();
 
   return (
     <Page picture="not-on-phones">
@@ -51,9 +50,9 @@ function GasAlarm() {
         <h1>{gas.leave}</h1>
         <p className={styles.alarmCall}>{gas.call}</p>
       </div>
-      <button type="button" className={`${buttons.quiet} ${styles.back}`} onClick={startAgain}>
-        {support.startAgain}
-      </button>
+      <div className={styles.back}>
+        <StartAgainButton />
+      </div>
     </Page>
   );
 }

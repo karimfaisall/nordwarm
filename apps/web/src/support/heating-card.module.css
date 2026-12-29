@@ -1,7 +1,7 @@
 .card {
   position: relative;
   min-height: 203px;
-  padding: 23px 30px 16px 166px;
+  --card-padding: 23px 30px 16px 166px;
 }
 
 .card > :first-child > svg {
@@ -56,7 +56,7 @@
 @media (max-width: 760px) {
   .card {
     min-height: 0;
-    padding: 18px 17px;
+    --card-padding: 18px 17px;
   }
 
   .card[data-folded] > :first-child > svg {

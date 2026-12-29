@@ -3,7 +3,7 @@ import latest from '@evals/latest.json';
 import review from '@evals/review.json';
 import type { Dictionary } from '@/i18n';
 
-export type RequestKind = keyof Dictionary['results']['kinds'];
+type RequestKind = keyof Dictionary['results']['kinds'];
 
 const kinds: RequestKind[] = ['self_help', 'technician', 'gas', 'person_or_chat', 'trick'];
 

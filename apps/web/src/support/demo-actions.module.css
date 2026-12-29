@@ -1,0 +1,100 @@
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.actions button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.actions button:last-child {
+  margin-left: 18px;
+}
+
+.actions button:first-child {
+  padding-right: 18px;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.actions button > span:nth-child(2) {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+.actions strong {
+  display: block;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.actions button:hover strong {
+  color: var(--blue);
+}
+
+.actions button > svg {
+  color: var(--text-muted);
+}
+
+.crashOnPhones {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .actions {
+    padding-top: 10px;
+  }
+
+  .actions[data-started] {
+    display: none;
+  }
+
+  .actions button {
+    flex-direction: column;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .actions button:first-child {
+    padding-right: 8px;
+  }
+
+  .actions button:last-child {
+    margin-left: 8px;
+  }
+
+  .actions button > span:first-child {
+    width: 24px;
+    height: 24px;
+    background: none;
+  }
+
+  .actions button > span:nth-child(2) {
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .actions strong {
+    font-size: 15px;
+    line-height: 25px;
+  }
+
+  .actions button > svg {
+    display: none;
+  }
+
+  .crashOnPhones {
+    display: block;
+  }
+}

@@ -1,6 +1,6 @@
 /**
  * Saves a conversation up to the approval request, one view per step:
- * API_URL=http://localhost:4000 node scripts/record.ts
+ * API_URL=http://localhost:4000 npm run record
  */
 import { writeFile } from 'node:fs/promises';
 import type { ConversationView, Language } from '@nordwarm/contracts';

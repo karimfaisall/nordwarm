@@ -1,0 +1,45 @@
+.recordingLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 22px 5px 14px;
+  border-radius: 20px;
+  background: var(--orange-tint);
+  color: var(--rust);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recording {
+  margin-top: 16px;
+  color: var(--rust);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.track {
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: #d6e3f7;
+}
+
+.track div {
+  position: relative;
+  min-width: 10px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--blue);
+  transition: width 0.4s;
+}
+
+.track div::after {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  content: '';
+}

@@ -25,7 +25,7 @@
   border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--surface);
-  box-shadow: 0 2px 5px rgb(15 35 66 / 6%);
+  box-shadow: var(--card-shadow);
 }
 
 .alarm > span {
@@ -56,8 +56,9 @@
 }
 
 .back {
-  display: block;
-  margin: 24px auto 0;
+  display: grid;
+  justify-content: center;
+  margin-top: 24px;
 }
 
 @media (max-width: 960px) {
