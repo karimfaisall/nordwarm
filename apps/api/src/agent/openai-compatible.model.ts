@@ -32,8 +32,11 @@ export interface ModelEndpoint {
   baseUrl: string;
   apiKey: string;
   model: string;
+  /** How long one attempt may take. */
   timeoutMs: number;
 }
+
+const ATTEMPTS = 3;
 
 /** Cloudflare Workers AI, llama.cpp and most hosted models speak this format. */
 export class OpenAiCompatibleModel extends ChatModel {
@@ -42,29 +45,20 @@ export class OpenAiCompatibleModel extends ChatModel {
   }
 
   get timeoutMs(): number {
-    return this.endpoint.timeoutMs;
+    return this.endpoint.timeoutMs * ATTEMPTS;
   }
 
   async complete(messages: ChatMessage[], tools: ToolDefinition[]): Promise<ModelTurn> {
-    const { baseUrl, apiKey, model } = this.endpoint;
-    const response = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-      signal: AbortSignal.timeout(this.timeoutMs),
-      body: JSON.stringify({
-        model,
+    const completion = completionSchema.safeParse(
+      await this.request({
+        model: this.endpoint.model,
         messages: messages.map(toWireMessage),
         tools: tools.map((tool) => ({ type: 'function', function: tool })),
         temperature: 0,
         max_tokens: 400,
         chat_template_kwargs: { enable_thinking: false },
       }),
-    }).catch((error: Error) => {
-      throw new ModelUnavailable(error.message);
-    });
-    if (!response.ok) throw new ModelUnavailable(`HTTP ${response.status}`);
-
-    const completion = completionSchema.safeParse(await response.json().catch(() => null));
+    );
     if (!completion.success) throw new ModelUnavailable('unexpected response format');
 
     const { message } = completion.data.choices[0]!;
@@ -80,6 +74,28 @@ export class OpenAiCompatibleModel extends ChatModel {
         outputTokens: completion.data.usage.completion_tokens,
       },
     };
+  }
+
+  /**
+   * Hosted models sometimes leave a request hanging while the next one is answered
+   * at once, so a few short attempts beat one long wait.
+   */
+  private async request(body: object, attempt = 1): Promise<unknown> {
+    const { baseUrl, apiKey, timeoutMs } = this.endpoint;
+    try {
+      const response = await fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        signal: AbortSignal.timeout(timeoutMs),
+        body: JSON.stringify(body),
+      });
+      if (response.ok) return await response.json();
+      if (response.status < 500) throw new ModelUnavailable(`HTTP ${response.status}`);
+    } catch (error) {
+      if (error instanceof ModelUnavailable) throw error;
+    }
+    if (attempt === ATTEMPTS) throw new ModelUnavailable(`no answer in ${ATTEMPTS} attempts`);
+    return this.request(body, attempt + 1);
   }
 }
 

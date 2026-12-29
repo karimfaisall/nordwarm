@@ -9,7 +9,8 @@ const schema = z
     MODEL_BASE_URL: z.url().optional(),
     MODEL_API_KEY: z.string().default(''),
     MODEL_NAME: z.string().optional(),
-    MODEL_TIMEOUT_MS: z.coerce.number().default(20_000),
+    /** For one attempt. A model on your own computer may need far longer. */
+    MODEL_TIMEOUT_MS: z.coerce.number().default(7_000),
     /** Defaults are Cloudflare's: 10,000 free neurons a day, prices for Gemma 4 26B. */
     MODEL_DAILY_UNITS: z.coerce.number().default(9_000),
     MODEL_UNITS_PER_M_INPUT: z.coerce.number().default(9_091),
