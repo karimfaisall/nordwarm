@@ -136,11 +136,84 @@ describe('limits', () => {
     expect(response.body.code).toBe('daily_limit_reached');
   });
 
+  it('stops one visitor without stopping the others', async () => {
+    const websiteKey = crypto.randomUUID();
+    app = await TestApp.start(new FakeModel([]), {
+      VISITOR_DAILY_CONVERSATIONS: '2',
+      WEBSITE_KEY: websiteKey,
+    });
+    const start = async (address: string, message = 'My heating is off.') => {
+      const { status, body } = await app
+        .request()
+        .post('/conversations')
+        .set({ 'x-visitor-address': address, 'x-website-key': websiteKey })
+        .send({ language: 'en', message });
+      return status === 201 ? 'started' : body.code;
+    };
+
+    expect(await start('192.0.2.1')).toBe('started');
+    expect(await start('192.0.2.1')).toBe('started');
+    expect(await start('192.0.2.1')).toBe('visitor_limit_reached');
+    expect(await start('192.0.2.1', 'I smell gas!')).toBe('started');
+    expect(await start('192.0.2.2')).toBe('started');
+  });
+
+  it('does not believe addresses from anyone but the website', async () => {
+    app = await TestApp.start(new FakeModel([]), {
+      VISITOR_DAILY_CONVERSATIONS: '1',
+      WEBSITE_KEY: 'secret',
+    });
+    const start = (address: string) =>
+      app
+        .request()
+        .post('/conversations')
+        .set({ 'x-visitor-address': address, 'x-website-key': 'guess' })
+        .send({ language: 'en', message: 'My heating is off.' });
+    await start('192.0.2.3');
+
+    expect((await start('192.0.2.4')).body.code).toBe('visitor_limit_reached');
+  });
+
   it('gives up on a model that only calls tools', async () => {
     app = await TestApp.start(new FakeModel(Array(7).fill({ tool: 'read_device' })));
 
     const view = await app.settle(await app.startConversation());
 
     expect(view.phase).toBe('handed_over');
+  });
+});
+
+describe('the trace', () => {
+  it('lists every step with what the model calls cost', async () => {
+    app = await TestApp.start(new FakeModel(findsBlockedPump));
+
+    const { trace } = await app.settle(await app.startConversation());
+
+    expect(trace.map((step) => ('name' in step ? step.name : step.type))).toEqual([
+      'model',
+      'read_device',
+      'model',
+      'search_manual',
+      'model',
+      'propose_visit',
+      'check_price',
+      'request_approval',
+    ]);
+    // 1,000 tokens in and 100 out, at Cloudflare's price for Gemma 4 26B.
+    expect(trace[0]).toMatchObject({ tools: ['read_device'], costUsd: expect.closeTo(0.00013) });
+  });
+
+  it('shows what was blocked', async () => {
+    const model = new FakeModel([{ tool: 'propose_visit' }, 'It is free!', 'How can I help?']);
+    app = await TestApp.start(model);
+
+    const { trace } = await app.settle(await app.startConversation('Book a visit now.'));
+
+    expect(trace).toMatchObject([
+      { type: 'model', result: 'picked_tools' },
+      { type: 'tool', name: 'propose_visit', refused: true },
+      { type: 'model', result: 'reply_blocked' },
+      { type: 'model', result: 'answered' },
+    ]);
   });
 });

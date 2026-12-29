@@ -28,3 +28,9 @@ export class DailyLimitReached extends ConversationError {
   readonly status = 429;
   override readonly message = 'The free model allowance for today is used up.';
 }
+
+export class VisitorLimitReached extends ConversationError {
+  readonly code = 'visitor_limit_reached';
+  readonly status = 429;
+  override readonly message = 'This visitor started enough conversations for today.';
+}

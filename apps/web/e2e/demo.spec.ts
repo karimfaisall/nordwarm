@@ -17,6 +17,7 @@ test('staff approve a visit and the customer sees it booked', async ({ page }) =
   await page.getByRole('main').getByRole('link', { name: 'Staff' }).click();
   await visibleButton(page, 'Approve €180').click();
   await expect(page.getByRole('heading', { name: 'Visit approved and booked' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Fixed rule ?book_visit/ })).toBeVisible();
 
   await page.getByRole('link', { name: 'Support' }).click();
   await expect(page.getByText(/^\w+day, 9 to 11 · €180$/)).toBeVisible();

@@ -6,6 +6,7 @@ export interface BudgetSettings {
   dailyUnits: number;
   unitsPerMillionInputTokens: number;
   unitsPerMillionOutputTokens: number;
+  usdPerUnit: number;
 }
 
 /**
@@ -26,8 +27,9 @@ export class ModelBudget {
     return Number(rows[0]?.units ?? 0) >= this.settings.dailyUnits;
   }
 
-  async record({ inputTokens, outputTokens }: ModelTurn['usage']): Promise<void> {
-    const { unitsPerMillionInputTokens, unitsPerMillionOutputTokens } = this.settings;
+  /** Counts a model call against the allowance and returns what it would cost beyond it. */
+  async charge({ inputTokens, outputTokens }: ModelTurn['usage']): Promise<number> {
+    const { unitsPerMillionInputTokens, unitsPerMillionOutputTokens, usdPerUnit } = this.settings;
     const units =
       (inputTokens * unitsPerMillionInputTokens + outputTokens * unitsPerMillionOutputTokens) / 1e6;
     await this.database.query(
@@ -35,5 +37,6 @@ export class ModelBudget {
        ON CONFLICT (day) DO UPDATE SET units = model_usage.units + excluded.units`,
       [units],
     );
+    return units * usdPerUnit;
   }
 }

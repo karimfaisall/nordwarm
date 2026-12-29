@@ -20,6 +20,10 @@ words anyway, [the reply is not sent](../apps/api/src/agent/reply-guard.ts).
 **Gas is not a question for a model.** A message about a gas smell raises the alarm
 before any model call, even when the daily budget is used up.
 
+**Every step leaves a trace.** The journal also keeps how long each step took and what the
+model call cost. The staff page lists them under "How the agent worked", including answers
+that were blocked and tools that were refused.
+
 The reasons behind the bigger choices are in [decisions](decisions).
 
 ## Known limits
@@ -30,7 +34,7 @@ The reasons behind the bigger choices are in [decisions](decisions).
   which is fine for a demo with invented customers and nothing else.
 - The reply guard looks for words. It can block a harmless sentence, and a promise in
   unusual words could slip through. It could still not change a price or a booking.
-- There is no limit per visitor. One person could use up the daily budget, and everyone
-  else would then see the recorded conversation.
+- The limit per visitor counts addresses. Colleagues behind one office address share it, and
+  someone who changes addresses gets around it. The daily budget still holds then.
 - The daily budget is checked when a conversation starts, so a few running conversations
   can go slightly over it.

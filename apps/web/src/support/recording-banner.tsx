@@ -20,9 +20,7 @@ export function RecordingProgress() {
   const { reason, progress } = useConversation().recording!;
   return (
     <div className={styles.recording}>
-      {reason === 'limit_reached'
-        ? dictionary.recording.limitReached
-        : dictionary.recording.unavailable}
+      {dictionary.recording.reasons[reason]}
       <div className={styles.track}>
         <div style={{ width: `${progress * 100}%` }} />
       </div>

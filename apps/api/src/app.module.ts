@@ -9,6 +9,7 @@ import { ConversationController } from './conversation/conversation.controller.j
 import { ConversationRepository } from './conversation/conversation.repository.js';
 import { ConversationService } from './conversation/conversation.service.js';
 import { StepRunner } from './conversation/step-runner.js';
+import { VisitorLimit } from './conversation/visitor-limit.js';
 import { Database } from './database/database.js';
 import { ApiErrorFilter } from './http/api-error.filter.js';
 
@@ -29,6 +30,16 @@ export class AppModule {
               dailyUnits: config.MODEL_DAILY_UNITS,
               unitsPerMillionInputTokens: config.MODEL_UNITS_PER_M_INPUT,
               unitsPerMillionOutputTokens: config.MODEL_UNITS_PER_M_OUTPUT,
+              usdPerUnit: config.MODEL_USD_PER_UNIT,
+            }),
+        },
+        {
+          provide: VisitorLimit,
+          inject: [Database],
+          useFactory: (database: Database) =>
+            new VisitorLimit(database, {
+              conversationsPerDay: config.VISITOR_DAILY_CONVERSATIONS,
+              websiteKey: config.WEBSITE_KEY,
             }),
         },
         ConversationRepository,

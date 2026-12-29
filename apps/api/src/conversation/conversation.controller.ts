@@ -1,4 +1,13 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import {
   customerMessageSchema,
   staffDecisionSchema,
@@ -18,8 +27,10 @@ export class ConversationController {
   @Post()
   start(
     @Body(new ZodPipe(startConversationSchema)) body: z.output<typeof startConversationSchema>,
+    @Headers('x-visitor-address') address?: string,
+    @Headers('x-website-key') websiteKey?: string,
   ): Promise<ConversationView> {
-    return this.conversations.start(body);
+    return this.conversations.start(body, { address, websiteKey });
   }
 
   @Get(':id')

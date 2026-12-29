@@ -13,6 +13,7 @@ import { IconCircle } from '@/ui/icon-circle';
 import { Page } from '@/ui/page';
 import { toHistory } from './history';
 import styles from './staff-page.module.css';
+import { Trace } from './trace';
 
 export function StaffPage() {
   const { staff } = useDictionary();
@@ -27,6 +28,7 @@ export function StaffPage() {
           <Decision proposal={view.proposal} />
           <Reasons view={view} />
           <Timeline view={view} />
+          <Trace steps={view.trace} />
         </div>
       </Page>
     );
@@ -36,6 +38,7 @@ export function StaffPage() {
       <div className={styles.columns}>
         <Outcome view={view} />
         <Timeline view={view} />
+        <Trace steps={view.trace} />
       </div>
     </Page>
   );
