@@ -13,7 +13,6 @@ export class ScriptedModel extends ChatModel {
 
   async complete(messages: ChatMessage[]): Promise<ModelTurn> {
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
-    const lastQuestion = messages.findLastIndex((message) => message.role === 'user');
     const called = messages.flatMap((message) =>
       message.role === 'assistant' ? message.toolCalls.map((call) => call.name) : [],
     );
@@ -24,7 +23,7 @@ export class ScriptedModel extends ChatModel {
       return this.call('search_manual', { query: /K\d\d/.exec(reading)?.[0] ?? 'schedule' });
     }
     if (!called.includes('propose_visit')) return this.call('propose_visit');
-    if (messages.length - 1 === lastQuestion) return this.call('explain_price');
+    if (messages.at(-1)?.role === 'user') return this.call('explain_price');
     return { text: 'Is there anything else?', toolCalls: [], usage: noUsage };
   }
 

@@ -18,12 +18,12 @@
 }
 
 .heading {
-  height: 238px;
-  padding-top: 43px;
+  min-height: 238px;
+  padding: 43px 0 24px;
 }
 
 .heading[data-intro] {
-  height: 278px;
+  min-height: 278px;
 }
 
 .heading h1 {
@@ -63,8 +63,8 @@
   }
 
   .heading {
-    height: 247px;
-    padding: 24px 5px 0;
+    min-height: 247px;
+    padding: 24px 5px 20px;
   }
 
   .heading h1 {
@@ -74,7 +74,7 @@
   }
 
   .heading:not([data-intro]) {
-    height: 142px;
+    min-height: 142px;
   }
 
   .heading:not([data-intro]) h1 {
@@ -97,7 +97,7 @@
   }
 
   .page[data-picture='not-on-phones'] .heading {
-    height: auto;
+    min-height: 0;
     padding: 8px 5px 16px;
   }
 

@@ -1,11 +1,15 @@
+/*
+ * Stylesheets load in a different order depending on the visitor's path, so a page
+ * must never set the same property as this file. Pages set --card-padding instead.
+ */
 .card {
   display: flex;
   flex-direction: column;
-  padding: 28px 30px;
+  padding: var(--card-padding, 28px 30px);
   border: 1px solid var(--line);
   border-radius: 19px;
   background: var(--surface);
-  box-shadow: 0 2px 5px rgb(15 35 66 / 6%);
+  box-shadow: var(--card-shadow);
 }
 
 .header {
@@ -41,7 +45,7 @@
 
 @media (max-width: 760px) {
   .card {
-    padding: 18px 17px;
+    padding: var(--card-padding, 18px 17px);
     border-radius: 18px;
   }
 

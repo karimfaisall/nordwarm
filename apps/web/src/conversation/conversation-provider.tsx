@@ -1,36 +1,23 @@
 'use client';
 
 import type { ConversationView } from '@nordwarm/contracts';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useDictionary, useLanguage } from '@/i18n/use-dictionary';
 import { api, ApiFailure } from './api';
-import { recordings } from './recordings';
+import { useRecording, type RecordingReason } from './use-recording';
 
 const STORAGE_KEY = 'nordwarm-conversation';
 
 /** Steps are often instant. The pause gives people time to follow them. */
 const STEP_PAUSE_MS = 900;
-const RECORDING_PAUSE_MS = 1_800;
 
 /** What the visitor asked for before the conversation was ready for it. */
 type Plan = 'trick' | 'crash';
 
-interface Recording {
-  reason: 'limit_reached' | 'unavailable';
-  position: number;
-}
-
 interface ConversationContext {
   view: ConversationView | null;
-  recording: (Recording & { progress: number }) | null;
+  /** Set while a saved conversation is shown instead of a live one. */
+  recording: { reason: RecordingReason; progress: number } | null;
   failed: boolean;
   start(message: string): void;
   say(message: string): void;
@@ -53,9 +40,9 @@ export function useConversation(): ConversationContext {
 export function ConversationProvider({ children }: { children: ReactNode }) {
   const language = useLanguage();
   const { support } = useDictionary();
+  const { recording, play, stop } = useRecording();
   const [live, setLive] = useState<ConversationView | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
-  const [recording, setRecording] = useState<Recording | null>(null);
   const [failed, setFailed] = useState(false);
 
   const show = useCallback((view: ConversationView) => {
@@ -68,23 +55,25 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
     sessionStorage.removeItem(STORAGE_KEY);
     setLive(null);
     setPlan(null);
-    setRecording(null);
     setFailed(false);
-  }, []);
+    stop();
+  }, [stop]);
 
   const handleFailure = useCallback(
     (error: unknown) => {
-      const code = error instanceof ApiFailure ? error.code : 'unreachable';
-      if (code === 'not_found') return startAgain();
-      if (code === 'daily_limit_reached') {
-        return setRecording({ reason: 'limit_reached', position: 0 });
+      switch (error instanceof ApiFailure ? error.code : 'unreachable') {
+        case 'not_found':
+          return startAgain();
+        case 'daily_limit_reached':
+          return play('limit_reached');
+        case 'model_unavailable':
+        case 'unreachable':
+          return play('unavailable');
+        default:
+          return setFailed(true);
       }
-      if (code === 'model_unavailable' || code === 'unreachable') {
-        return setRecording({ reason: 'unavailable', position: 0 });
-      }
-      setFailed(true);
     },
-    [startAgain],
+    [startAgain, play],
   );
 
   const send = useCallback(
@@ -97,24 +86,21 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
     if (id) api.get(id).then(show, startAgain);
   }, [show, startAgain]);
 
+  const isRecording = recording !== null;
   useEffect(() => {
-    if (!live || recording) return;
-    const isReadyFor: Record<Plan, boolean> = {
-      trick: !live.needsAdvance,
-      crash: live.needsAdvance && live.steps.device === 'done',
-    };
+    if (!live || isRecording) return;
     if (!live.needsAdvance && !plan) return;
 
     let isCurrent = true;
     const timer = setTimeout(() => {
-      let request: Promise<ConversationView>;
-      if (plan && isReadyFor[plan]) {
+      if (plan && isReadyFor(plan, live)) {
         setPlan(null);
-        request =
+        send(
           plan === 'trick'
             ? api.say(live.id, { message: support.trick.message })
-            : api.crash(live.id);
-        return send(request);
+            : api.crash(live.id),
+        );
+        return;
       }
       // A newer view, such as the one after a crash, makes this answer worthless.
       api.advance(live.id).then(
@@ -126,47 +112,35 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [live, plan, recording, support, send, show, handleFailure]);
+  }, [live, plan, isRecording, support, send, show, handleFailure]);
 
-  const frames = recordings[language];
-  const isPlaying = recording !== null && recording.position < frames.length - 1;
-  useEffect(() => {
-    if (!isPlaying) return;
-    const timer = setInterval(
-      () => setRecording((current) => current && { ...current, position: current.position + 1 }),
-      RECORDING_PAUSE_MS,
-    );
-    return () => clearInterval(timer);
-  }, [isPlaying]);
+  const isOpen = live !== null && !isClosed(live);
+  const start = (message: string) => send(api.start({ language, message }));
 
-  const value = useMemo<ConversationContext>(() => {
-    const start = (message: string) => send(api.start({ language, message }));
-    const isOpen = live !== null && !isClosed(live);
-
-    return {
-      view: recording ? frames[recording.position]! : live,
-      recording: recording && {
-        ...recording,
-        progress: recording.position / (frames.length - 1),
-      },
-      failed,
-      start,
-      say: (message) => live && send(api.say(live.id, { message })),
-      trick: () => {
-        setPlan('trick');
-        if (!isOpen) start(support.sampleMessage);
-      },
-      crash: () => {
-        if (isOpen) return send(api.crash(live.id));
-        setPlan('crash');
-        start(support.sampleMessage);
-      },
-      decide: (approved) => live && send(api.decide(live.id, { approved })),
-      startAgain,
-    };
-  }, [live, recording, frames, failed, language, support, send, startAgain]);
+  const value: ConversationContext = {
+    view: recording?.view ?? live,
+    recording,
+    failed,
+    start,
+    say: (message) => live && send(api.say(live.id, { message })),
+    trick: () => {
+      setPlan('trick');
+      if (!isOpen) start(support.sampleMessage);
+    },
+    crash: () => {
+      if (isOpen) return send(api.crash(live.id));
+      setPlan('crash');
+      start(support.sampleMessage);
+    },
+    decide: (approved) => live && send(api.decide(live.id, { approved })),
+    startAgain,
+  };
 
   return <Context value={value}>{children}</Context>;
+}
+
+function isReadyFor(plan: Plan, { needsAdvance, steps }: ConversationView): boolean {
+  return plan === 'trick' ? !needsAdvance : needsAdvance && steps.device === 'done';
 }
 
 function isClosed({ phase }: ConversationView): boolean {

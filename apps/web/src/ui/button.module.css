@@ -31,14 +31,23 @@
   background: var(--surface-soft);
 }
 
-.quiet {
-  color: var(--text-muted);
-  font-size: 15px;
-  font-weight: 500;
+.small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #cbdafa;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--blue);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.quiet:hover {
-  color: var(--blue);
+.small:hover {
+  background: var(--blue-tint);
 }
 
 @media (max-width: 760px) {

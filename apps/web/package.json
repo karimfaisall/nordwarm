@@ -7,6 +7,8 @@
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
+    "record": "node scripts/record.ts",
+    "film": "node scripts/film.ts",
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit"
   },

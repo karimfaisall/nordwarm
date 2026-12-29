@@ -1,6 +1,6 @@
 import type { ConversationView } from '@nordwarm/contracts';
 import { latest } from '@/conversation/facts';
-import type { Dictionary } from '@/i18n';
+import { translateSuggestion, type Dictionary } from '@/i18n';
 
 export interface Bubble {
   from: 'customer' | 'agent' | 'success';
@@ -11,7 +11,8 @@ export interface Bubble {
  * Turns recorded facts into what the customer reads. Interim news disappears
  * once something newer replaces it, so the chat stays short.
  */
-export function toBubbles(view: ConversationView, { chat, facts }: Dictionary): Bubble[] {
+export function toBubbles(view: ConversationView, dictionary: Dictionary): Bubble[] {
+  const { chat, facts } = dictionary;
   const agent = (text: string): Bubble => ({ from: 'agent', text });
   const success = (text: string): Bubble => ({ from: 'success', text });
   const hasAnswer = view.timeline.some(({ type }) =>
@@ -21,7 +22,7 @@ export function toBubbles(view: ConversationView, { chat, facts }: Dictionary): 
   return view.timeline.flatMap((entry, index): Bubble[] => {
     switch (entry.type) {
       case 'customer_said':
-        return [{ from: 'customer', text: entry.text }];
+        return [{ from: 'customer', text: translateSuggestion(entry.text, dictionary) }];
       case 'agent_said':
         return [agent(entry.text)];
       case 'device_read':

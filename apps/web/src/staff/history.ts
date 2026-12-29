@@ -1,11 +1,13 @@
 import type { ConversationView } from '@nordwarm/contracts';
-import type { Dictionary } from '@/i18n';
+import { translateSuggestion, type Dictionary } from '@/i18n';
 
 /** Every recorded fact as one line, nothing left out. */
-export function toHistory(view: ConversationView, { facts, history }: Dictionary): string[] {
+export function toHistory(view: ConversationView, dictionary: Dictionary): string[] {
+  const { facts, history } = dictionary;
   return view.timeline.map((entry) => {
     switch (entry.type) {
       case 'customer_said':
+        return translateSuggestion(entry.text, dictionary);
       case 'agent_said':
         return entry.text;
       case 'device_read':

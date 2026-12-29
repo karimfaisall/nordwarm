@@ -81,5 +81,6 @@ test('the conversation survives a reload and a change of language', async ({ pag
   await page.getByLabel('Language').selectOption('de');
 
   await expect(page).toHaveURL('/de');
+  await expect(page.getByText('Meine Heizung ist aus und zeigt einen Fehler an.')).toBeVisible();
   await expect(page.getByText('Ein Technikereinsatz kostet 180 €.')).toBeVisible();
 });

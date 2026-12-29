@@ -14,7 +14,7 @@
   border: 1px solid var(--line);
   border-radius: 19px;
   background: var(--surface);
-  box-shadow: 0 2px 5px rgb(15 35 66 / 6%);
+  box-shadow: var(--card-shadow);
 }
 
 .numbers dt {
@@ -40,7 +40,7 @@
 }
 
 .card {
-  padding: 19px 27px;
+  --card-padding: 19px 27px;
 }
 
 .card > :first-child > svg {
@@ -130,7 +130,7 @@
   }
 
   .card {
-    padding: 18px 17px;
+    --card-padding: 18px 17px;
   }
 
   .card > :first-child > svg {

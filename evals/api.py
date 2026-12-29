@@ -5,6 +5,10 @@ import urllib.error
 import urllib.request
 from time import sleep
 
+# Asking again is safe then: the API saved nothing.
+MODEL_DID_NOT_ANSWER = 503
+RETRY_PAUSES = (2, 10)
+
 
 class Api:
     def __init__(self, url: str):
@@ -30,13 +34,16 @@ class Api:
         request = urllib.request.Request(
             self.url + path, json.dumps(body).encode(), {"Content-Type": "application/json"}
         )
-        for pause in (2, 10, None):
+        for pause in RETRY_PAUSES:
             try:
-                with urllib.request.urlopen(request, timeout=600) as response:
-                    return json.load(response)
+                return _send(request)
             except urllib.error.HTTPError as error:
-                # 503 means the model did not answer, and asking again is safe.
-                if error.code != 503 or pause is None:
+                if error.code != MODEL_DID_NOT_ANSWER:
                     raise
-                sleep(pause)
-        raise AssertionError("unreachable")
+            sleep(pause)
+        return _send(request)
+
+
+def _send(request: urllib.request.Request) -> dict:
+    with urllib.request.urlopen(request, timeout=600) as response:
+        return json.load(response)

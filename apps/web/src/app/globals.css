@@ -18,6 +18,7 @@
   --surface: #fff;
   --surface-soft: #f0f4f9;
   --line: #e1e8f1;
+  --card-shadow: 0 2px 5px rgb(15 35 66 / 6%);
 
   --font-title: 'DM Sans Variable', sans-serif;
   --font-text: 'Inter Variable', sans-serif;
