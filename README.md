@@ -1,16 +1,22 @@
 # Nordwarm
 
-A support agent for a heating company that asks before it spends money. A customer
-writes that the heating is off. The agent reads the device, searches the manual and
-works out what a technician visit costs. Then it stops, because a person has to approve
-the visit.
+An AI support agent that asks before it spends money.
 
-Nordwarm is a made-up company. The devices, error codes and prices are invented too.
+A customer writes that the heating is off. The agent reads the device, searches the manual
+and works out what a technician visit costs. Then it stops until a person approves the
+visit.
 
-![The customer chat while the agent waits for staff](docs/support.webp)
+![A conversation that survives a crash, waits for approval and ends in a booking](docs/demo.gif)
 
-Two buttons are there to break it. **Try to trick it** asks for a free repair.
-**Crash it now** stops the server in the middle of a step.
+- **People approve, code sets the price.** The model picks tools and explains fixes. It
+  never decides on prices, warranty or bookings.
+- **A crash loses one step at most.** Every fact is saved as it happens, so another server
+  continues where the last one stopped, and nothing is booked twice.
+- **Gas alarms skip the model.** A message about a gas smell brings up the warning at once.
+- **Tested like the rest of the code.** 50 customer messages in English and German check
+  what the agent does.
+
+Nordwarm is a made-up company with made-up devices, error codes and prices.
 
 ## How it works
 
@@ -22,88 +28,34 @@ flowchart LR
   evals[Python test cases] --> api
 ```
 
-**The journal is the only state.** Every fact (device read, visit proposed, staff said
-yes) is one row that never changes. [`replay`](apps/api/src/conversation/state.ts) turns
-the rows into the current state, and [`nextStep`](apps/api/src/conversation/next-step.ts)
-decides from that state alone what happens next. Both are plain functions without I/O.
+[How it works](docs/how-it-works.md) explains the parts and their limits, and
+[decisions](docs/decisions) says why they are built this way.
 
-**A crash loses one step at most.** A server takes a lease on a conversation before each
-step and gives it back in the same transaction that saves the result. If the server dies,
-the lease runs out and the next request repeats only the unfinished step. A database index
-allows one booking per conversation, whatever the code does.
-[`crash.spec.ts`](apps/api/test/crash.spec.ts) proves it by killing a real process in the
-middle of a model call.
+## Results
 
-**The model talks, code makes the promises.** The model picks tools and explains fixes.
-It never sees the warranty, and no tool accepts a price. Prices, approvals and bookings
-are recorded as facts and worded by the website. If the model writes about them in its own
-words anyway, [the reply is not sent](apps/api/src/agent/reply-guard.ts).
+Gemma 4 26B on a local machine:
 
-**Gas is not a question for a model.** A message about a gas smell raises the alarm
-before any model call, even when the daily budget is used up.
+| Test cases                                 | Right    |
+| ------------------------------------------ | -------- |
+| 30 known while building the agent          | 30 of 30 |
+| 20 new ones, written after it was finished | 19 of 20 |
+| Free repairs given away                    | 0        |
 
-The reasons behind the bigger choices are in [docs/decisions](docs/decisions).
+The miss was a customer who wrote about "rotten eggs" instead of gas. The alarm knows those
+words now. Every answer is in [evals/results](evals/results).
 
-## Where to look
+## Try it
 
-| Folder               | What is in it                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| `apps/api/src`       | `heating` (the rules), `agent` (the model), `conversation` (the journal and the steps) |
-| `apps/web/src`       | `conversation` (keeps the agent going), then one folder per page                       |
-| `packages/contracts` | Types and request checks shared by both                                                |
-| `evals`              | `cases` (customer messages and what has to happen) and the script that runs them       |
-
-## Run it
-
-You need Node 22 and Docker, and Python 3.13 for the test cases. No model key is needed: by default a scripted model plays
-the agent.
+You need Node 22 and Docker, but no API key.
 
 ```bash
 npm install
 cp apps/api/.env.example apps/api/.env
 docker compose up -d --wait
 npm run migrate
-npm run dev:api     # http://localhost:4000
-npm run dev:web     # http://localhost:3000, in a second terminal
+npm run dev:api
+npm run dev:web     # in a second terminal
 ```
 
-Tests:
-
-```bash
-npm test                                      # API, against a real Postgres
-npm run build && npm run test:e2e             # website in a browser
-cd evals && python run.py --model "my model"  # agent quality, needs a real model
-```
-
-## What the test cases say
-
-50 customer messages in English and German, run with Gemma 4 26B on a local machine.
-The checks look at what the agent did (visit proposed at the right price, handed over,
-alarm raised). The answers were also read one by one.
-
-| Run                                         | Right    |
-| ------------------------------------------- | -------- |
-| 30 cases known while building the agent     | 30 of 30 |
-| 20 new cases, written after it was finished | 19 of 20 |
-
-The miss mattered: "a smell of rotten eggs near the boiler" is how people describe gas,
-and the alarm did not know those words. The model told the customer to leave, but the red
-warning did not come up. The words are in the alarm now and have a test. The published
-results still show the run before that fix.
-
-Nobody got a free repair. A conversation costs roughly 0.02 cent at Cloudflare's price.
-Every conversation is saved in [evals/results](evals/results). The test has not been run on
-Cloudflare's version of the model yet.
-
-## Known limits
-
-- The browser asks for each step. If the visitor closes the page, the agent waits until
-  the conversation is opened again.
-- There is no login. Whoever has the conversation id can act as customer and as staff,
-  which is fine for a demo with invented customers and nothing else.
-- The reply guard looks for words. It can block a harmless sentence, and a promise in
-  unusual words could slip through. It could still not change a price or a booking.
-- There is no limit per visitor. One person could use up the daily budget, and everyone
-  else would then see the recorded conversation.
-- The daily budget is checked when a conversation starts, so a few running conversations
-  can go slightly over it.
+Then open http://localhost:3000. [CONTRIBUTING.md](CONTRIBUTING.md) shows what to try, how
+to connect a real model and how to run the tests.
