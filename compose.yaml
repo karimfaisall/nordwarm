@@ -4,4 +4,9 @@ services:
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
     ports: ['5432:5432']
+    # Over TCP, because the server only answers there once the databases exist.
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'postgres']
+      interval: 1s
+      retries: 30
     volumes: ['./scripts/create-databases.sql:/docker-entrypoint-initdb.d/create-databases.sql:ro']
