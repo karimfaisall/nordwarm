@@ -54,10 +54,16 @@ npm run build && npm run test:e2e  # website in a browser
 The first browser run needs `npx playwright install chromium` in `apps/web`.
 
 To see how well a real model does, start the API with it and run the test cases. This needs
-Python 3.13 and rewrites `evals/results/latest.json`, which the results page shows.
+Python 3.13.
 
 ```bash
-cd evals && python run.py --model "my model"
+cd evals
+python run.py --check             # did the agent get worse than the published results?
+python run.py --model "my model"  # publish new results for the results page
 ```
+
+GitHub runs the check by itself every Monday and when a pull request changes the agent, once
+the repository has the variable `CLOUDFLARE_ACCOUNT_ID` and the secret
+`CLOUDFLARE_API_TOKEN`.
 
 `npm run film --workspace apps/web` records the GIF in the README again.

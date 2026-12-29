@@ -1,0 +1,70 @@
+# Runs the 50 customer messages with the real model and fails if the agent got worse.
+# Needs the variable CLOUDFLARE_ACCOUNT_ID and the secret CLOUDFLARE_API_TOKEN.
+name: Agent quality
+
+on:
+  pull_request:
+    paths:
+      - apps/api/src/agent/**
+      - apps/api/src/conversation/**
+      - apps/api/src/heating/**
+      - evals/**
+      - .github/workflows/agent-quality.yml
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    # Forks do not get the token.
+    if: vars.CLOUDFLARE_ACCOUNT_ID != '' && !github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: nordwarm
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
+    env:
+      DATABASE_URL: postgres://postgres@localhost:5432/nordwarm
+      MODEL: openai-compatible
+      MODEL_BASE_URL: https://api.cloudflare.com/client/v4/accounts/${{ vars.CLOUDFLARE_ACCOUNT_ID }}/ai/v1
+      MODEL_NAME: '@cf/google/gemma-4-26b-a4b-it'
+      # One run must not eat the free allowance the online demo needs.
+      MODEL_DAILY_UNITS: 4000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm run build --workspace apps/api
+      - run: npm run migrate
+      - name: Start the API
+        run: npm start --workspace apps/api &
+        env:
+          MODEL_API_KEY: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - run: curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused localhost:4000
+      - name: Run the test cases
+        working-directory: evals
+        run: |
+          set -o pipefail
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          python run.py --check | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit $status
