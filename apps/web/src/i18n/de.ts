@@ -1,6 +1,6 @@
 import type { ArticleId, Slot } from '@nordwarm/contracts';
 import type { Dictionary } from './en';
-import { cents, duration, weekday } from './format';
+import { cents, duration, longDate, weekday } from './format';
 
 const problems: Record<ArticleId, string> = {
   low_pressure: 'Wasserdruck zu niedrig',
@@ -32,7 +32,8 @@ export const de: Dictionary = {
   languageName: 'Deutsch',
   language: 'Sprache',
   nav: { support: 'Support', staff: 'Team', results: 'Ergebnisse' },
-  description: 'Demo eines KI-Agenten im Kundendienst, der bezahlte Einsätze freigeben lässt.',
+  description:
+    'Demo eines KI-Agenten im Kundendienst einer erfundenen Heizungsfirma. Bezahlte Einsätze gibt ein Mensch frei.',
 
   facts: {
     price,
@@ -192,7 +193,7 @@ export const de: Dictionary = {
     label: 'Aufzeichnung',
     reasons: {
       limit_reached: 'Tageslimit erreicht',
-      visitor_limit_reached: 'Sie haben alle Gespräche für heute verbraucht',
+      visitor_limit_reached: 'Du hast alle Gespräche für heute verbraucht',
       unavailable: 'Die KI ist gerade nicht erreichbar',
     },
   },
@@ -215,5 +216,12 @@ export const de: Dictionary = {
     },
     wrong: 'Was schiefging',
     nothingWrong: 'In diesem Testlauf nichts.',
+    source: (cases, model, date) =>
+      `${cases} Testnachrichten, mit ${model} am ${longDate(date, 'de')} ausgeführt.`,
+  },
+
+  footer: {
+    invented: 'Nordwarm ist eine erfundene Firma, mit erfundenen Kunden und Preisen.',
+    code: 'Zum Code',
   },
 };

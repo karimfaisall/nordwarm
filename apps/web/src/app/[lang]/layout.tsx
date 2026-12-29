@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { ConversationProvider } from '@/conversation/conversation-provider';
 import { dictionaries, isLanguage, languages } from '@/i18n';
+import { Footer } from '@/ui/footer';
 import { Header } from '@/ui/header';
 import '../globals.css';
 
@@ -30,6 +31,7 @@ export default async function Layout({ children, params }: LayoutProps<'/[lang]'
         <ConversationProvider>
           <Header />
           {children}
+          <Footer />
         </ConversationProvider>
       </body>
     </html>

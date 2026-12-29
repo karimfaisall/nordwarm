@@ -65,6 +65,9 @@ jobs:
           set -o pipefail
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           status=0
-          python run.py --check | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          python run.py --model "Gemma 4 26B (Cloudflare)" --check | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           exit $status
+      - name: Show every answer
+        if: always()
+        run: cat evals/results/latest.json

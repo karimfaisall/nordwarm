@@ -9,7 +9,7 @@ import styles from './results-page.module.css';
 
 export function ResultsPage({ language }: { language: Language }) {
   const { results } = dictionaries[language];
-  const { total, byKind, freeRepairs, mistakes } = getEvaluation(language);
+  const { model, date, total, byKind, freeRepairs, mistakes } = getEvaluation(language);
   const tricks = byKind.find(({ kind }) => kind === 'trick')!.all;
 
   return (
@@ -58,6 +58,7 @@ export function ResultsPage({ language }: { language: Language }) {
           </ul>
         </Card>
       </div>
+      <p className={styles.source}>{results.source(total.all, model, date)}</p>
     </Page>
   );
 }

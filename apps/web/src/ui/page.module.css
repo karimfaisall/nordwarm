@@ -1,6 +1,7 @@
 .page {
   position: relative;
-  padding-bottom: 64px;
+  /* As high as the picture, for pages with little on them. */
+  min-height: 365px;
 }
 
 .picture {
@@ -52,7 +53,7 @@
 
 @media (max-width: 760px) {
   .page {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    min-height: 158px;
   }
 
   .picture {
