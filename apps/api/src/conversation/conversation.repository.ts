@@ -4,6 +4,9 @@ import { DatabaseError, type PoolClient } from 'pg';
 import { Database } from '../database/database.js';
 import type { JournalEvent } from './journal.js';
 
+/** The pool itself, or one client inside a transaction. */
+type Queryable = Pick<Database, 'query'>;
+
 const UNIQUE_VIOLATION = '23505';
 
 /** Marks a conversation whose worker was stopped with the "Crash it now" button. */
@@ -136,8 +139,6 @@ export class ConversationRepository {
     await setLease(this.database, id, STOPPED_BY_VISITOR, STOPPED_SECONDS);
   }
 }
-
-type Queryable = Pick<Database, 'query'>;
 
 async function setLease(
   client: Queryable,
