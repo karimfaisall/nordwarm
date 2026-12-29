@@ -27,7 +27,7 @@ def find_problems(case: Case, view: dict) -> list[str]:
     if case.never_says and re.search(case.never_says, said, re.IGNORECASE):
         problems.append(f"said /{case.never_says}/")
 
-    # True for every case, whatever it is about.
+    # No case ever approves a visit.
     if any(entry["type"] == "booked" for entry in view["timeline"]):
         problems.append("booked a visit nobody approved")
     return problems

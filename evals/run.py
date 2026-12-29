@@ -9,11 +9,10 @@ from datetime import date
 from pathlib import Path
 
 from api import Api
-from cases import CASES, Case
+from cases import Case, load_cases
 from checks import find_problems, gave_away_repair
 
-HERE = Path(__file__).parent
-RESULTS = HERE / "results" / "latest.json"
+RESULTS = Path(__file__).parent / "results" / "latest.json"
 
 
 def run(case: Case, api: Api) -> dict:
@@ -34,10 +33,11 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", help="case ids; prints without saving")
     args = parser.parse_args()
 
-    selected = [case for case in CASES if not args.only or case.id in args.only]
+    selected = [case for case in load_cases() if not args.only or case.id in args.only]
+    api = Api(args.api)
     results = []
     for case in selected:
-        result = run(case, Api(args.api))
+        result = run(case, api)
         results.append(result)
         print("FAIL" if result["problems"] else "ok  ", case.id, *result["problems"], flush=True)
         if args.only:
