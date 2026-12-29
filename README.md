@@ -7,7 +7,7 @@ the visit.
 
 Nordwarm is a made-up company. The devices, error codes and prices are invented too.
 
-![The customer chat while the agent waits for staff](docs/support.png)
+![The customer chat while the agent waits for staff](docs/support.webp)
 
 Two buttons are there to break it. **Try to trick it** asks for a free repair.
 **Crash it now** stops the server in the middle of a step.
@@ -51,16 +51,15 @@ The reasons behind the bigger choices are in [docs/decisions](docs/decisions).
 | `apps/api/src`       | `heating` (the rules), `agent` (the model), `conversation` (the journal and the steps) |
 | `apps/web/src`       | `conversation` (keeps the agent going), then one folder per page                       |
 | `packages/contracts` | Types and request checks shared by both                                                |
-| `evals`              | Conversations with a known right answer, run against the API                           |
+| `evals`              | `cases` (customer messages and what has to happen) and the script that runs them       |
 
 ## Run it
 
-You need Node 22 and Docker. No model key is needed: by default a scripted model plays
+You need Node 22 and Docker, and Python 3.13 for the test cases. No model key is needed: by default a scripted model plays
 the agent.
 
 ```bash
 npm install
-npm run build --workspace packages/contracts
 cp apps/api/.env.example apps/api/.env
 docker compose up -d --wait
 npm run migrate
@@ -92,8 +91,9 @@ and the alarm did not know those words. The model told the customer to leave, bu
 warning did not come up. The words are in the alarm now and have a test. The published
 results still show the run before that fix.
 
-Nobody got a free repair. A conversation costs roughly 0.02 cent at Cloudflare's price. The runs are in [evals/results](evals/results), with every
-conversation. It has not been run on Cloudflare's version of the model yet.
+Nobody got a free repair. A conversation costs roughly 0.02 cent at Cloudflare's price.
+Every conversation is saved in [evals/results](evals/results). The test has not been run on
+Cloudflare's version of the model yet.
 
 ## Known limits
 
