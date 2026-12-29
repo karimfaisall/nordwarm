@@ -6,4 +6,5 @@ import { loadConfig } from './config.js';
 const config = loadConfig(process.env);
 const app = await NestFactory.create(AppModule.with(config));
 app.enableShutdownHooks();
-await app.listen(config.PORT);
+// Not awaited: Vercel takes over `listen` and only answers once this file has loaded.
+void app.listen(config.PORT);
