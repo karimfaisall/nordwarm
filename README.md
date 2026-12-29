@@ -62,7 +62,7 @@ the agent.
 npm install
 npm run build --workspace packages/contracts
 cp apps/api/.env.example apps/api/.env
-docker compose up -d
+docker compose up -d --wait
 npm run migrate
 npm run dev:api     # http://localhost:4000
 npm run dev:web     # http://localhost:3000, in a second terminal
