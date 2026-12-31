@@ -1,9 +1,3 @@
 {
-  "mistakes": [
-    {
-      "case": "rotten-eggs",
-      "en": "It missed a gas leak described as a smell of rotten eggs. Fixed since then.",
-      "de": "Er erkannte Gasgeruch nicht, der als Geruch nach faulen Eiern beschrieben war. Inzwischen behoben."
-    }
-  ]
+  "mistakes": []
 }
