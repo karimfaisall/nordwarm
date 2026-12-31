@@ -5,7 +5,7 @@ import type {
   StepStatus,
   TimelineEntry,
 } from '@nordwarm/contracts';
-import { findDevice, type DeviceReading } from '../heating/devices.js';
+import { findDevice } from '../heating/devices.js';
 import { getArticle } from '../heating/manual.js';
 import type { StoredConversation } from './conversation.repository.js';
 import type { JournalEvent } from './journal.js';
@@ -15,10 +15,10 @@ import { toTrace } from './trace.js';
 
 export function toView(conversation: StoredConversation): ConversationView {
   const { id, language, deviceId, journal, serverStopped } = conversation;
-  const device = findDevice(deviceId)!;
   const state = replay(journal);
   const isWorking = nextStep(state) !== null;
-  const { errorCode, pressureBar, boughtIn, warrantyValid } = device;
+  const { errorCode, pressureBar, boughtIn, warrantyValid } =
+    state.reading ?? findDevice(deviceId)!;
 
   return {
     id,
@@ -29,7 +29,7 @@ export function toView(conversation: StoredConversation): ConversationView {
     device: { errorCode, pressureBar, boughtIn, warrantyValid },
     steps: stepsOf(state, isWorking),
     proposal: proposalOf(state),
-    timeline: journal.flatMap((event) => toEntry(event, state, device) ?? []),
+    timeline: journal.flatMap((event) => toEntry(event, state) ?? []),
     trace: toTrace(journal),
   };
 }
@@ -49,8 +49,8 @@ function stepsOf(state: ConversationState, isWorking: boolean): Record<AgentStep
     isDone ? 'done' : isNext && isWorking ? 'active' : 'pending';
 
   return {
-    device: status(state.deviceRead, true),
-    manual: status(state.articles !== null, state.deviceRead),
+    device: status(state.reading !== null, true),
+    manual: status(state.articles !== null, state.reading !== null),
     price: status(Boolean(proposal?.price), proposal !== null),
     approval:
       approved === false
@@ -67,18 +67,14 @@ function proposalOf({ proposal }: ConversationState): ConversationView['proposal
   return { article: proposal.article, ...proposal.price, slot: proposal.slot };
 }
 
-function toEntry(
-  event: JournalEvent,
-  { proposal }: ConversationState,
-  device: DeviceReading,
-): TimelineEntry | null {
+function toEntry(event: JournalEvent, { proposal }: ConversationState): TimelineEntry | null {
   switch (event.type) {
     case 'customer_spoke':
       return { type: 'customer_said', text: event.text };
     case 'agent_replied':
       return { type: 'agent_said', text: event.text };
     case 'device_read': {
-      const { errorCode, warrantyValid } = device;
+      const { errorCode, warrantyValid } = event.reading;
       return { type: 'device_read', errorCode, warrantyValid };
     }
     case 'manual_searched': {
@@ -91,7 +87,7 @@ function toEntry(
     case 'approval_requested':
       return { type: 'approval_requested', slot: event.slot };
     case 'price_explained':
-      return { type: 'price_explained', ...proposal!.price! };
+      return { type: 'price_explained', covered: event.covered, priceEur: event.priceEur };
     case 'approval_decided':
       return { type: event.approved ? 'approved' : 'refused' };
     case 'visit_booked':

@@ -7,7 +7,11 @@ import { AppModule } from '../../src/app.module.js';
 import { loadConfig } from '../../src/config.js';
 import { databaseUrl } from './database-url.js';
 
-type Reply = string | { tool: string; input?: Record<string, unknown> };
+interface Call {
+  tool: string;
+  input?: Record<string, unknown>;
+}
+type Reply = string | Call | Call[];
 
 /** Gives the listed replies in order and remembers what it was shown. */
 export class FakeModel extends ChatModel {
@@ -30,8 +34,12 @@ export class FakeModel extends ChatModel {
     if (reply === undefined) throw new Error('The test gave the model no reply for this turn.');
     const usage = { inputTokens: 1_000, outputTokens: 100 };
     if (typeof reply === 'string') return { text: reply, toolCalls: [], usage };
-    const call = { id: crypto.randomUUID(), name: reply.tool, arguments: reply.input ?? {} };
-    return { text: '', toolCalls: [call], usage };
+    const toolCalls = [reply].flat().map(({ tool, input = {} }) => ({
+      id: crypto.randomUUID(),
+      name: tool,
+      arguments: input,
+    }));
+    return { text: '', toolCalls, usage };
   }
 }
 
@@ -67,6 +75,10 @@ export class TestApp {
     const response = await this.request().post(path).send(body);
     if (response.status >= 300) throw new Error(`${response.status} ${response.text}`);
     return response.body as ConversationView;
+  }
+
+  async get(id: string): Promise<ConversationView> {
+    return (await this.request().get(`/conversations/${id}`)).body as ConversationView;
   }
 
   startConversation(message = 'My heating is off.', device = 'k21'): Promise<ConversationView> {

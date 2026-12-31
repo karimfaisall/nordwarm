@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { findDevice } from '../src/heating/devices.js';
 import { FakeModel, findsBlockedPump, TestApp } from './support/test-app.js';
 
 let app: TestApp;
@@ -163,6 +164,40 @@ describe('gas', () => {
       const view = await app.post(`/conversations/${id}/messages`, smellOfGas);
       expect(view.phase).toBe('emergency');
     }
+  });
+});
+
+describe('the journal', () => {
+  it('keeps what the device said, even if the device says something else later', async () => {
+    app = await TestApp.start(new FakeModel(findsBlockedPump));
+    const before = await app.settle(await app.startConversation());
+    const device = findDevice('k21')!;
+    const original = { ...device };
+
+    Object.assign(device, { errorCode: 'K58', warrantyValid: true });
+    const after = await app.get(before.id);
+    Object.assign(device, original);
+
+    expect(after).toEqual(before);
+  });
+
+  it('knows the price before it is explained, even if the model asks for both at once', async () => {
+    const [readDevice, searchManual] = findsBlockedPump;
+    app = await TestApp.start(
+      new FakeModel([
+        readDevice!,
+        searchManual!,
+        [{ tool: 'propose_visit' }, { tool: 'explain_price' }],
+      ]),
+    );
+
+    const view = await app.settle(await app.startConversation());
+
+    expect(view.timeline.slice(-3)).toMatchObject([
+      { type: 'price_checked', priceEur: 180 },
+      { type: 'price_explained', covered: false, priceEur: 180 },
+      { type: 'approval_requested' },
+    ]);
   });
 });
 

@@ -14,18 +14,14 @@ const corrections: Record<ReplyProblem, string> = {
 };
 
 /** Rebuilds what the model has seen so far from the journal. */
-export function toTranscript(
-  journal: JournalEvent[],
-  language: Language,
-  device: DeviceReading,
-): ChatMessage[] {
+export function toTranscript(journal: JournalEvent[], language: Language): ChatMessage[] {
   return [
     { role: 'system', content: systemPrompt(language) },
-    ...journal.flatMap((event) => toMessage(event, device) ?? []),
+    ...journal.flatMap((event) => toMessage(event) ?? []),
   ];
 }
 
-function toMessage(event: JournalEvent, device: DeviceReading): ChatMessage | null {
+function toMessage(event: JournalEvent): ChatMessage | null {
   switch (event.type) {
     case 'customer_spoke':
       return { role: 'user', content: event.text };
@@ -38,7 +34,7 @@ function toMessage(event: JournalEvent, device: DeviceReading): ChatMessage | nu
     case 'tool_rejected':
       return toolResult(event.callId, `Refused: ${event.reason}`);
     case 'device_read':
-      return toolResult(event.callId, JSON.stringify(describeForModel(device)));
+      return toolResult(event.callId, JSON.stringify(describeForModel(event.reading)));
     case 'manual_searched':
       return toolResult(
         event.callId,

@@ -1,7 +1,7 @@
 # How it works
 
-**The journal is the only state.** Every fact (device read, visit proposed, staff said
-yes) is one row that never changes. [`replay`](../apps/api/src/conversation/state.ts) turns
+**The journal is the only state.** Every fact (what the device reported, the price, staff
+said yes) is one row that never changes. [`replay`](../apps/api/src/conversation/state.ts) turns
 the rows into the current state, and [`nextStep`](../apps/api/src/conversation/next-step.ts)
 decides from that state alone what happens next. Both are plain functions without I/O.
 

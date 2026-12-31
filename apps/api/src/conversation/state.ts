@@ -1,11 +1,13 @@
 import type { ArticleId, Slot } from '@nordwarm/contracts';
 import type { ToolCall } from '../agent/chat-model.js';
+import type { DeviceReading } from '../heating/devices.js';
 import type { Price } from '../heating/price-rules.js';
 import type { JournalEvent } from './journal.js';
 
 export interface ConversationState {
   customerMessages: number;
-  deviceRead: boolean;
+  /** What the device reported. Null until it was read. */
+  reading: DeviceReading | null;
   /** Null until the manual was searched. */
   articles: ArticleId[] | null;
   pendingCalls: ToolCall[];
@@ -22,7 +24,7 @@ export interface ConversationState {
 
 const initial: ConversationState = {
   customerMessages: 0,
-  deviceRead: false,
+  reading: null,
   articles: null,
   pendingCalls: [],
   owesAnswer: false,
@@ -76,7 +78,7 @@ function apply(state: ConversationState, event: JournalEvent): ConversationState
     case 'tool_rejected':
       return finishCall(state, event.callId);
     case 'device_read':
-      return { ...finishCall(state, event.callId), deviceRead: true };
+      return { ...finishCall(state, event.callId), reading: event.reading };
     case 'manual_searched':
       return { ...finishCall(state, event.callId), articles: event.articles };
     case 'visit_proposed':
