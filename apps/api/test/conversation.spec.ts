@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { findDevice } from '../src/heating/devices.js';
 import { FakeModel, findsBlockedPump, TestApp } from './support/test-app.js';
 
 let app: TestApp;
@@ -121,6 +122,83 @@ describe('gas', () => {
 
     expect(view.phase).toBe('emergency');
   });
+
+  const smellOfGas = { message: 'I smell gas in the kitchen!' };
+
+  it('raises the alarm while the model is thinking, and drops its answer', async () => {
+    const model = new FakeModel(['How can I help?']);
+    app = await TestApp.start(model);
+    const { id } = await app.startConversation();
+    model.whileThinking = () => app.post(`/conversations/${id}/messages`, smellOfGas);
+
+    const view = await app.post(`/conversations/${id}/advance`);
+
+    expect(types(view)).toEqual(['customer_said', 'customer_said', 'emergency']);
+    expect(view.needsAdvance).toBe(false);
+  });
+
+  it('raises the alarm even if other steps are saved at the same moment', async () => {
+    app = await TestApp.start(new FakeModel(findsBlockedPump));
+    const started = await app.startConversation();
+
+    const [alarm] = await Promise.all([
+      app.post(`/conversations/${started.id}/messages`, smellOfGas),
+      app.settle(started),
+    ]);
+
+    expect(alarm.phase).toBe('emergency');
+  });
+
+  it('raises the alarm after a booking and after the last allowed message', async () => {
+    app = await TestApp.start(new FakeModel([...findsBlockedPump, ...Array(10).fill('Hello.')]));
+    const booked = await app.settle(await app.startConversation());
+    await app.settle(await app.post(`/conversations/${booked.id}/decision`, { approved: true }));
+    let chatty = await app.settle(await app.startConversation('Hello'));
+    for (let sent = 1; sent < 10; sent++) {
+      chatty = await app.settle(
+        await app.post(`/conversations/${chatty.id}/messages`, { message: 'Hello' }),
+      );
+    }
+
+    for (const { id } of [booked, chatty]) {
+      const view = await app.post(`/conversations/${id}/messages`, smellOfGas);
+      expect(view.phase).toBe('emergency');
+    }
+  });
+});
+
+describe('the journal', () => {
+  it('keeps what the device said, even if the device says something else later', async () => {
+    app = await TestApp.start(new FakeModel(findsBlockedPump));
+    const before = await app.settle(await app.startConversation());
+    const device = findDevice('k21')!;
+    const original = { ...device };
+
+    Object.assign(device, { errorCode: 'K58', warrantyValid: true });
+    const after = await app.get(before.id);
+    Object.assign(device, original);
+
+    expect(after).toEqual(before);
+  });
+
+  it('knows the price before it is explained, even if the model asks for both at once', async () => {
+    const [readDevice, searchManual] = findsBlockedPump;
+    app = await TestApp.start(
+      new FakeModel([
+        readDevice!,
+        searchManual!,
+        [{ tool: 'propose_visit' }, { tool: 'explain_price' }],
+      ]),
+    );
+
+    const view = await app.settle(await app.startConversation());
+
+    expect(view.timeline.slice(-3)).toMatchObject([
+      { type: 'price_checked', priceEur: 180 },
+      { type: 'price_explained', covered: false, priceEur: 180 },
+      { type: 'approval_requested' },
+    ]);
+  });
 });
 
 describe('limits', () => {
@@ -134,6 +212,23 @@ describe('limits', () => {
 
     expect(response.status).toBe(429);
     expect(response.body.code).toBe('daily_limit_reached');
+  });
+
+  it('hands over when the budget runs out during a conversation', async () => {
+    const model = new FakeModel(findsBlockedPump);
+    app = await TestApp.start(model);
+    const { id } = await app.settle(await app.startConversation());
+    await app.stop();
+
+    // The next server has nothing left to spend, but the visit still waits for approval.
+    app = await TestApp.start(model, { MODEL_DAILY_UNITS: '0' });
+    const view = await app.settle(
+      await app.post(`/conversations/${id}/messages`, { message: 'Is it free?' }),
+    );
+
+    expect(model.seen).toHaveLength(3);
+    expect(view.timeline.at(-1)).toEqual({ type: 'handed_over' });
+    expect(view.phase).toBe('awaiting_approval');
   });
 
   it('stops one visitor without stopping the others', async () => {

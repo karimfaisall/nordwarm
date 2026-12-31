@@ -20,10 +20,12 @@ const MAX_REJECTED_REPLIES = 2;
 export function nextStep(state: ConversationState): Step | null {
   if (isClosed(state)) return null;
 
+  // Before the other tools the model asked for, because one of them may explain the price.
+  if (state.proposal && !state.proposal.price) return { type: 'check_price' };
+
   const [call] = state.pendingCalls;
   if (call) return { type: 'run_tool', call };
 
-  if (state.proposal && !state.proposal.price) return { type: 'check_price' };
   if (state.proposal && !state.proposal.slot) return { type: 'request_approval' };
   if (state.approved) return { type: 'book_visit' };
 

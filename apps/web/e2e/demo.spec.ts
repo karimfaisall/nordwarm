@@ -60,6 +60,28 @@ test('a smell of gas replaces everything with the warning', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Leave the building now.' })).toBeVisible();
 });
 
+test('a smell of gas interrupts the agent while it works', async ({ page }) => {
+  await page.goto('/en');
+  await visibleButton(page, 'Start the conversation').click();
+  await expect(page.getByText('Reading the device…')).toBeVisible();
+  await page.getByLabel('Your message').fill('Now I smell gas!');
+  await visibleButton(page, 'Send').click();
+
+  await expect(page.getByRole('heading', { name: 'Leave the building now.' })).toBeVisible();
+});
+
+test('a question asked too early is answered once the agent is ready', async ({ page }) => {
+  await page.goto('/en');
+  await visibleButton(page, 'Start the conversation').click();
+  await expect(page.getByText('Reading the device…')).toBeVisible();
+  await page.getByLabel('Your message').fill('Is it free?');
+  await visibleButton(page, 'Send').click();
+
+  await expect(page.getByText('Is it free?')).toBeVisible();
+  await expect(page.getByText('The visit still costs €180.')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Is it free?')).toHaveCount(1);
+});
+
 test('a used-up daily budget plays the recorded conversation', async ({ page }) => {
   await page.route('**/api/conversations', (route) =>
     route.fulfill({ status: 429, json: { code: 'daily_limit_reached', message: '' } }),

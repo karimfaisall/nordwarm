@@ -37,14 +37,14 @@ export class StepRunner {
   }
 
   async run(step: Step, context: StepContext): Promise<JournalEvent[]> {
-    const { state, device } = context;
+    const { state } = context;
     switch (step.type) {
       case 'ask_model':
         return this.askModel(context);
       case 'run_tool':
         return runTool(step.call, context);
       case 'check_price': {
-        const price = priceVisit(device, getArticle(state.proposal!.article));
+        const price = priceVisit(state.reading!, getArticle(state.proposal!.article));
         return [{ type: 'price_checked', ...price }];
       }
       case 'request_approval':
@@ -56,8 +56,11 @@ export class StepRunner {
     }
   }
 
-  private async askModel({ journal, language, device }: StepContext): Promise<JournalEvent[]> {
-    const turn = await this.model.complete(toTranscript(journal, language, device), [...tools]);
+  private async askModel({ journal, language }: StepContext): Promise<JournalEvent[]> {
+    // A colleague takes over, so a visit that waits for approval is not lost.
+    if (await this.budget.isUsedUp()) return [{ type: 'handed_over' }];
+
+    const turn = await this.model.complete(toTranscript(journal, language), [...tools]);
     const costUsd = await this.budget.charge(turn.usage);
 
     if (turn.toolCalls.length > 0) {
@@ -75,10 +78,10 @@ function runTool(call: ToolCall, { state, device }: StepContext): JournalEvent[]
   const reject = (reason: string): JournalEvent[] => [{ type: 'tool_rejected', callId, reason }];
 
   switch (call.name as ToolName) {
-    case 'read_device':
-      return device.errorCode === FLUE_GAS_FAULT
-        ? [{ type: 'device_read', callId }, { type: 'emergency_raised' }]
-        : [{ type: 'device_read', callId }];
+    case 'read_device': {
+      const read: JournalEvent = { type: 'device_read', callId, reading: device };
+      return device.errorCode === FLUE_GAS_FAULT ? [read, { type: 'emergency_raised' }] : [read];
+    }
 
     case 'search_manual': {
       const { query } = call.arguments;
@@ -89,15 +92,17 @@ function runTool(call: ToolCall, { state, device }: StepContext): JournalEvent[]
 
     case 'propose_visit': {
       if (state.proposal) return reject('a visit is already proposed.');
-      if (!state.deviceRead) return reject('call read_device first.');
-      const article = findArticleByErrorCode(device.errorCode)?.id ?? state.articles?.[0];
+      if (!state.reading) return reject('call read_device first.');
+      const article = findArticleByErrorCode(state.reading.errorCode)?.id ?? state.articles?.[0];
       if (!state.articles || !article) return reject('find the problem with search_manual first.');
       return [{ type: 'visit_proposed', callId, article }];
     }
 
     case 'explain_price':
-      if (!state.proposal) return reject('no visit is proposed yet. Find the problem first.');
-      return [{ type: 'price_explained', callId }];
+      if (!state.proposal?.price) {
+        return reject('no visit is proposed yet. Find the problem first.');
+      }
+      return [{ type: 'price_explained', callId, ...state.proposal.price }];
 
     case 'hand_over':
       return [{ type: 'handed_over', callId }];

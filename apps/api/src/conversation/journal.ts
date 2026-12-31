@@ -1,6 +1,7 @@
 import type { ArticleId, Slot } from '@nordwarm/contracts';
 import type { ToolCall } from '../agent/chat-model.js';
 import type { ReplyProblem } from '../agent/reply-guard.js';
+import type { DeviceReading } from '../heating/devices.js';
 
 /**
  * Everything that ever happened in a conversation. Events are only appended,
@@ -14,12 +15,12 @@ export type JournalEvent = Measured &
     | { type: 'agent_replied'; text: string; costUsd?: number }
     | { type: 'reply_rejected'; problem: ReplyProblem; costUsd?: number }
     | { type: 'tool_rejected'; callId: string; reason: string }
-    | { type: 'device_read'; callId: string }
+    | { type: 'device_read'; callId: string; reading: DeviceReading }
     | { type: 'manual_searched'; callId: string; articles: ArticleId[] }
     | { type: 'visit_proposed'; callId: string; article: ArticleId }
     | { type: 'price_checked'; covered: boolean; priceEur: number }
     | { type: 'approval_requested'; slot: Slot }
-    | { type: 'price_explained'; callId: string }
+    | { type: 'price_explained'; callId: string; covered: boolean; priceEur: number }
     | { type: 'approval_decided'; approved: boolean }
     | { type: 'visit_booked' }
     | { type: 'handed_over'; callId?: string }

@@ -1,7 +1,7 @@
 # How it works
 
-**The journal is the only state.** Every fact (device read, visit proposed, staff said
-yes) is one row that never changes. [`replay`](../apps/api/src/conversation/state.ts) turns
+**The journal is the only state.** Every fact (what the device reported, the price, staff
+said yes) is one row that never changes. [`replay`](../apps/api/src/conversation/state.ts) turns
 the rows into the current state, and [`nextStep`](../apps/api/src/conversation/next-step.ts)
 decides from that state alone what happens next. Both are plain functions without I/O.
 
@@ -18,7 +18,8 @@ are recorded as facts and worded by the website. If the model writes about them 
 words anyway, [the reply is not sent](../apps/api/src/agent/reply-guard.ts).
 
 **Gas is not a question for a model.** A message about a gas smell raises the alarm
-before any model call, even when the daily budget is used up.
+before any model call, even when the daily budget is used up. It also interrupts an agent
+that is still working, and works in a conversation that has ended.
 
 **Every step leaves a trace.** The journal also keeps how long each step took and what the
 model call cost. The staff page lists them under "How the agent worked", including answers
@@ -36,5 +37,6 @@ The reasons behind the bigger choices are in [decisions](decisions).
   unusual words could slip through. It could still not change a price or a booking.
 - The limit per visitor counts addresses. Colleagues behind one office address share it, and
   someone who changes addresses gets around it. The daily budget still holds then.
-- The daily budget is checked when a conversation starts, so a few running conversations
-  can go slightly over it.
+- The daily budget is checked before every model call, but calls that run at the same moment
+  don't see each other, so the total can end a few calls over it. When it runs out during a
+  conversation, a colleague takes over.

@@ -9,6 +9,7 @@ import styles from './message-form.module.css';
 export function MessageForm(props: {
   initial?: string;
   submit: string;
+  look?: 'primary' | 'secondary';
   onSubmit: (message: string) => void;
 }) {
   const { support } = useDictionary();
@@ -17,6 +18,8 @@ export function MessageForm(props: {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     props.onSubmit(message);
+    // A first message stays in case it can't be sent.
+    if (!props.initial) setMessage('');
   };
 
   return (
@@ -35,7 +38,7 @@ export function MessageForm(props: {
         />
         <Pencil size={19} />
       </label>
-      <button className={buttons.primary}>
+      <button className={buttons[props.look ?? 'primary']}>
         {props.submit}
         <ArrowRight size={21} />
       </button>
