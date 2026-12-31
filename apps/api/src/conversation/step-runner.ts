@@ -57,6 +57,9 @@ export class StepRunner {
   }
 
   private async askModel({ journal, language }: StepContext): Promise<JournalEvent[]> {
+    // A colleague takes over, so a visit that waits for approval is not lost.
+    if (await this.budget.isUsedUp()) return [{ type: 'handed_over' }];
+
     const turn = await this.model.complete(toTranscript(journal, language), [...tools]);
     const costUsd = await this.budget.charge(turn.usage);
 

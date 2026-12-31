@@ -37,5 +37,6 @@ The reasons behind the bigger choices are in [decisions](decisions).
   unusual words could slip through. It could still not change a price or a booking.
 - The limit per visitor counts addresses. Colleagues behind one office address share it, and
   someone who changes addresses gets around it. The daily budget still holds then.
-- The daily budget is checked when a conversation starts, so a few running conversations
-  can go slightly over it.
+- The daily budget is checked before every model call, but calls that run at the same moment
+  don't see each other, so the total can end a few calls over it. When it runs out during a
+  conversation, a colleague takes over.

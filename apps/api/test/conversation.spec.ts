@@ -214,6 +214,23 @@ describe('limits', () => {
     expect(response.body.code).toBe('daily_limit_reached');
   });
 
+  it('hands over when the budget runs out during a conversation', async () => {
+    const model = new FakeModel(findsBlockedPump);
+    app = await TestApp.start(model);
+    const { id } = await app.settle(await app.startConversation());
+    await app.stop();
+
+    // The next server has nothing left to spend, but the visit still waits for approval.
+    app = await TestApp.start(model, { MODEL_DAILY_UNITS: '0' });
+    const view = await app.settle(
+      await app.post(`/conversations/${id}/messages`, { message: 'Is it free?' }),
+    );
+
+    expect(model.seen).toHaveLength(3);
+    expect(view.timeline.at(-1)).toEqual({ type: 'handed_over' });
+    expect(view.phase).toBe('awaiting_approval');
+  });
+
   it('stops one visitor without stopping the others', async () => {
     const websiteKey = crypto.randomUUID();
     app = await TestApp.start(new FakeModel([]), {
