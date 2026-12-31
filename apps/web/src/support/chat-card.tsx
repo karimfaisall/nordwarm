@@ -2,7 +2,7 @@
 
 import { ArrowRight, MessageCircleMore } from 'lucide-react';
 import Link from 'next/link';
-import { useConversation } from '@/conversation/conversation-provider';
+import { isClosed, useConversation } from '@/conversation/conversation-provider';
 import { useDictionary, useLanguage } from '@/i18n/use-dictionary';
 import buttons from '@/ui/button.module.css';
 import { Card } from '@/ui/card';
@@ -44,7 +44,7 @@ export function ChatCard() {
 
 function Conversation() {
   const dictionary = useDictionary();
-  const { view, recording, say } = useConversation();
+  const { view, recording, waitingMessage, say } = useConversation();
   if (!view) return null;
 
   const isWaiting = view.phase === 'awaiting_approval' && !view.serverStopped;
@@ -56,12 +56,22 @@ function Conversation() {
             {text}
           </p>
         ))}
+        {waitingMessage && (
+          <p className={styles.bubble} data-from="customer">
+            {waitingMessage}
+          </p>
+        )}
         <ChatStatus view={view} />
       </div>
-      {view.phase === 'idle' && !view.needsAdvance && (
-        <MessageForm key={view.timeline.length} submit={dictionary.support.send} onSubmit={say} />
-      )}
       {isWaiting && !recording && <StaffLink />}
+      {/* Open while the agent works too, so nobody has to wait to report a gas smell. */}
+      {!isClosed(view) && !recording && (
+        <MessageForm
+          submit={dictionary.support.send}
+          look={view.phase === 'idle' ? 'primary' : 'secondary'}
+          onSubmit={say}
+        />
+      )}
     </>
   );
 }

@@ -18,7 +18,8 @@ are recorded as facts and worded by the website. If the model writes about them 
 words anyway, [the reply is not sent](../apps/api/src/agent/reply-guard.ts).
 
 **Gas is not a question for a model.** A message about a gas smell raises the alarm
-before any model call, even when the daily budget is used up.
+before any model call, even when the daily budget is used up. It also interrupts an agent
+that is still working, and works in a conversation that has ended.
 
 **Every step leaves a trace.** The journal also keeps how long each step took and what the
 model call cost. The staff page lists them under "How the agent worked", including answers

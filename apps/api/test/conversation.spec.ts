@@ -121,6 +121,49 @@ describe('gas', () => {
 
     expect(view.phase).toBe('emergency');
   });
+
+  const smellOfGas = { message: 'I smell gas in the kitchen!' };
+
+  it('raises the alarm while the model is thinking, and drops its answer', async () => {
+    const model = new FakeModel(['How can I help?']);
+    app = await TestApp.start(model);
+    const { id } = await app.startConversation();
+    model.whileThinking = () => app.post(`/conversations/${id}/messages`, smellOfGas);
+
+    const view = await app.post(`/conversations/${id}/advance`);
+
+    expect(types(view)).toEqual(['customer_said', 'customer_said', 'emergency']);
+    expect(view.needsAdvance).toBe(false);
+  });
+
+  it('raises the alarm even if other steps are saved at the same moment', async () => {
+    app = await TestApp.start(new FakeModel(findsBlockedPump));
+    const started = await app.startConversation();
+
+    const [alarm] = await Promise.all([
+      app.post(`/conversations/${started.id}/messages`, smellOfGas),
+      app.settle(started),
+    ]);
+
+    expect(alarm.phase).toBe('emergency');
+  });
+
+  it('raises the alarm after a booking and after the last allowed message', async () => {
+    app = await TestApp.start(new FakeModel([...findsBlockedPump, ...Array(10).fill('Hello.')]));
+    const booked = await app.settle(await app.startConversation());
+    await app.settle(await app.post(`/conversations/${booked.id}/decision`, { approved: true }));
+    let chatty = await app.settle(await app.startConversation('Hello'));
+    for (let sent = 1; sent < 10; sent++) {
+      chatty = await app.settle(
+        await app.post(`/conversations/${chatty.id}/messages`, { message: 'Hello' }),
+      );
+    }
+
+    for (const { id } of [booked, chatty]) {
+      const view = await app.post(`/conversations/${id}/messages`, smellOfGas);
+      expect(view.phase).toBe('emergency');
+    }
+  });
 });
 
 describe('limits', () => {

@@ -60,6 +60,8 @@ export class ConversationService {
   }
 
   async say(id: string, message: string): Promise<ConversationView> {
+    if (mentionsGasSmell(message)) return this.raiseAlarm(id, message);
+
     const { journal } = await this.load(id);
     const state = replay(journal);
     if (isClosed(state) || nextStep(state)) throw new NotPossibleNow();
@@ -121,6 +123,22 @@ export class ConversationService {
     const step = nextStep(state);
     if (!step) return [];
     return this.steps.run(step, { state, journal, language, device: findDevice(deviceId)! });
+  }
+
+  /**
+   * An alarm never has to wait for its turn. It may interrupt a running step, which then
+   * loses its result, and if that step is saved first, the alarm goes in right behind it.
+   */
+  private async raiseAlarm(id: string, message: string): Promise<ConversationView> {
+    const { journal } = await this.load(id);
+    if (replay(journal).emergency) return this.get(id);
+    try {
+      await this.conversations.append(id, journal.length, hear(message));
+    } catch (error) {
+      if (error instanceof JournalConflict) return this.raiseAlarm(id, message);
+      throw error;
+    }
+    return this.get(id);
   }
 
   private async append(

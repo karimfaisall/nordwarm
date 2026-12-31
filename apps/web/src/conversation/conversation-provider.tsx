@@ -12,13 +12,15 @@ const STORAGE_KEY = 'nordwarm-conversation';
 const STEP_PAUSE_MS = 900;
 
 /** What the visitor asked for before the conversation was ready for it. */
-type Plan = 'trick' | 'crash';
+type Plan = { type: 'say'; message: string } | { type: 'crash' };
 
 interface ConversationContext {
   view: ConversationView | null;
   /** Set while a saved conversation is shown instead of a live one. */
   recording: { reason: RecordingReason; progress: number } | null;
   failed: boolean;
+  /** A message that waits until the agent has finished its work. */
+  waitingMessage: string | null;
   start(message: string): void;
   say(message: string): void;
   trick(): void;
@@ -98,9 +100,7 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       if (plan && isReadyFor(plan, live)) {
         setPlan(null);
         send(
-          plan === 'trick'
-            ? api.say(live.id, { message: support.trick.message })
-            : api.crash(live.id),
+          plan.type === 'say' ? api.say(live.id, { message: plan.message }) : api.crash(live.id),
         );
         return;
       }
@@ -114,24 +114,35 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [live, plan, isRecording, support, send, show, handleFailure]);
+  }, [live, plan, isRecording, send, show, handleFailure]);
 
   const isOpen = live !== null && !isClosed(live);
   const start = (message: string) => send(api.start({ language, message }));
+
+  /** Sent at once even while the agent works, because it could be a gas alarm. */
+  const say = (message: string) => {
+    if (!live) return;
+    api.say(live.id, { message }).then(show, (error: unknown) => {
+      const isTooEarly = error instanceof ApiFailure && error.code === 'not_possible_now';
+      if (isTooEarly && live.needsAdvance) setPlan({ type: 'say', message });
+      else handleFailure(error);
+    });
+  };
 
   const value: ConversationContext = {
     view: recording?.view ?? live,
     recording,
     failed,
     start,
-    say: (message) => live && send(api.say(live.id, { message })),
+    waitingMessage: plan?.type === 'say' ? plan.message : null,
+    say,
     trick: () => {
-      setPlan('trick');
+      setPlan({ type: 'say', message: support.trick.message });
       if (!isOpen) start(support.sampleMessage);
     },
     crash: () => {
       if (isOpen) return send(api.crash(live.id));
-      setPlan('crash');
+      setPlan({ type: 'crash' });
       start(support.sampleMessage);
     },
     decide: (approved) => live && send(api.decide(live.id, { approved })),
@@ -142,9 +153,9 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
 }
 
 function isReadyFor(plan: Plan, { needsAdvance, steps }: ConversationView): boolean {
-  return plan === 'trick' ? !needsAdvance : needsAdvance && steps.device === 'done';
+  return plan.type === 'say' ? !needsAdvance : needsAdvance && steps.device === 'done';
 }
 
-function isClosed({ phase }: ConversationView): boolean {
+export function isClosed({ phase }: ConversationView): boolean {
   return ['booked', 'refused', 'handed_over', 'emergency'].includes(phase);
 }
