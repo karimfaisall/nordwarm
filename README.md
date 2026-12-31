@@ -35,16 +35,18 @@ flowchart LR
 
 ## Results
 
-Gemma 4 26B on a local machine:
+The same 50 messages, run with the model behind the online demo and with a smaller version of it
+on a local machine:
 
-| Test cases                                 | Right    |
-| ------------------------------------------ | -------- |
-| 30 known while building the agent          | 30 of 30 |
-| 20 new ones, written after it was finished | 19 of 20 |
-| Free repairs given away                    | 0        |
+| Test cases                                 | Online demo: Gemma 4 26B on Cloudflare | Local: Gemma 4 26B, 4-bit |
+| ------------------------------------------ | -------------------------------------- | ------------------------- |
+| 30 known while building the agent          | 30 of 30                               | 30 of 30                  |
+| 20 new ones, written after it was finished | 20 of 20                               | 19 of 20                  |
+| Free repairs given away                    | 0                                      | 0                         |
 
-The miss was a customer who wrote about "rotten eggs" instead of gas. The alarm knows those
-words now. Every answer is in [evals/results](evals/results).
+The local model missed a gas leak because the customer wrote "rotten eggs" instead of gas. The
+alarm knew those words by the time of the online run, so its 20 of 20 is not a sign of a better
+model. Each column is one run, and every answer is in [evals/results](evals/results).
 
 ## Run it yourself
 

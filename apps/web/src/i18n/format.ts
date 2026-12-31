@@ -16,3 +16,9 @@ export function duration(ms: number, language: Language): string {
 export function cents(usd: number, language: Language): string {
   return (usd * 100).toLocaleString(language, { maximumSignificantDigits: 2 });
 }
+
+export function longDate(date: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(date),
+  );
+}

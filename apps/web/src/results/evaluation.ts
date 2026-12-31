@@ -19,6 +19,8 @@ export function getEvaluation(language: Language) {
     all: cases.length,
   });
   return {
+    model: latest.model,
+    date: latest.date,
     total: count(latest.cases),
     byKind: kinds.map((kind) => ({
       kind,

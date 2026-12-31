@@ -60,8 +60,8 @@ Python 3.13.
 
 ```bash
 cd evals
-python run.py --check             # did the agent get worse than the published results?
-python run.py --model "my model"  # publish new results for the results page
+python run.py --model "my model"          # writes new results for the results page
+python run.py --model "my model" --check  # also fails if the agent got worse than before
 ```
 
 GitHub runs the check by itself every Monday and when a pull request changes the agent, once

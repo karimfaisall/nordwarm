@@ -1,5 +1,5 @@
 import type { ArticleId, Slot } from '@nordwarm/contracts';
-import { cents, duration, weekday } from './format';
+import { cents, duration, longDate, weekday } from './format';
 
 const problems: Record<ArticleId, string> = {
   low_pressure: 'Water pressure too low',
@@ -31,7 +31,8 @@ export const en = {
   languageName: 'English',
   language: 'Language',
   nav: { support: 'Support', staff: 'Staff', results: 'Results' },
-  description: 'A demo of an AI support agent that needs a person to approve paid visits.',
+  description:
+    'A demo of an AI support agent for an invented heating company. A person approves paid visits.',
 
   facts: {
     price,
@@ -214,6 +215,13 @@ export const en = {
     },
     wrong: 'What it got wrong',
     nothingWrong: 'Nothing in this test run.',
+    source: (cases: number, model: string, date: string) =>
+      `${cases} test messages, run with ${model} on ${longDate(date, 'en-GB')}.`,
+  },
+
+  footer: {
+    invented: 'Nordwarm is an invented company, with invented customers and prices.',
+    code: 'See the code',
   },
 };
 

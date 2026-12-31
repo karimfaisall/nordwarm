@@ -1,7 +1,8 @@
 """Runs every case against a running API.
 
-python run.py --model "Gemma 4 26B"   writes results/latest.json for the website
-python run.py --check                 compares with that file, and fails if the agent got worse
+python run.py --model "my model"           writes results/latest.json for the website
+python run.py --model "my model" --check   also fails if the agent got worse than before
+python run.py --only pressure pump         prints these cases and saves nothing
 """
 
 import argparse
@@ -53,8 +54,8 @@ def main() -> None:
     parser.add_argument("--api", default="http://localhost:4000")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--model", help="save the results under this name")
-    mode.add_argument("--check", action="store_true", help="compare with the saved results")
     mode.add_argument("--only", nargs="+", metavar="CASE", help="print these cases, save nothing")
+    parser.add_argument("--check", action="store_true", help="compare with the results before")
     args = parser.parse_args()
 
     api = Api(args.api)
@@ -70,11 +71,13 @@ def main() -> None:
     passed = sum(not result["problems"] for result in results)
     print(f"{passed} of {len(results)} passed the automatic checks")
 
-    if args.model:
-        report = {"date": date.today().isoformat(), "model": args.model, "cases": results}
-        RESULTS.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    if args.only:
+        return
+
+    published = json.loads(RESULTS.read_text())["cases"]
+    report = {"date": date.today().isoformat(), "model": args.model, "cases": results}
+    RESULTS.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     if args.check:
-        published = json.loads(RESULTS.read_text())["cases"]
         regressions = find_regressions(results, published, lambda id: run(cases[id], api))
         for result in regressions:
             print("WORSE", result["id"], *result["problems"])
