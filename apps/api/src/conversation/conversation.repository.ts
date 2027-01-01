@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Language } from '@nordwarm/contracts';
 import { DatabaseError, type PoolClient } from 'pg';
 import { Database } from '../database/database.js';
-import type { JournalEvent } from './journal.js';
+import type { JournalEvent, RecordedEvent } from './journal.js';
 
 /** The pool itself, or one client inside a transaction. */
 type Queryable = Pick<Database, 'query'>;
@@ -20,7 +20,7 @@ export interface NewConversation {
 }
 
 export interface StoredConversation extends NewConversation {
-  journal: JournalEvent[];
+  journal: RecordedEvent[];
   serverStopped: boolean;
 }
 
@@ -55,12 +55,13 @@ export class ConversationRepository {
       language: Language;
       device_id: string;
       server_stopped: boolean;
-      journal: JournalEvent[];
+      journal: RecordedEvent[];
     }>(
       `SELECT c.language,
               c.device_id,
               coalesce(c.lease_owner = $2 AND c.lease_expires_at > now(), false) AS server_stopped,
-              (SELECT coalesce(jsonb_agg(j.event ORDER BY j.seq), '[]')
+              (SELECT coalesce(jsonb_agg(j.event || jsonb_build_object('recordedAt', j.recorded_at)
+                                         ORDER BY j.seq), '[]')
                  FROM journal j
                 WHERE j.conversation_id = c.id) AS journal
          FROM conversations c

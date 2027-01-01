@@ -15,6 +15,7 @@ type Reply = string | Call | Call[];
 
 /** Gives the listed replies in order and remembers what it was shown. */
 export class FakeModel extends ChatModel {
+  readonly name = 'fake';
   readonly timeoutMs = 1_000;
   readonly seen: ChatMessage[][] = [];
   /** Runs while the "model" is thinking. */
@@ -25,6 +26,10 @@ export class FakeModel extends ChatModel {
   constructor(replies: Reply[]) {
     super();
     this.replies = [...replies];
+  }
+
+  willReply(...replies: Reply[]): void {
+    this.replies.push(...replies);
   }
 
   async complete(messages: ChatMessage[]): Promise<ModelTurn> {

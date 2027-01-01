@@ -5,6 +5,7 @@ import { ChatModel, type ChatMessage, type ModelTurn } from './chat-model.js';
  * the happy path: read the device, search the manual, propose a visit.
  */
 export class ScriptedModel extends ChatModel {
+  readonly name = 'scripted';
   readonly timeoutMs = 5_000;
 
   constructor(private readonly delayMs = 0) {
