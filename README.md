@@ -17,6 +17,8 @@ visit.
 - **Gas alarms skip the model.** A message about a gas smell brings up the warning at once.
 - **Tested like the rest of the code.** 50 customer messages in English and German check
   what the agent does, and a change that makes it worse fails on GitHub.
+- **Every step can be traced.** Model calls, tools, blocked replies and test runs show up in
+  Langfuse.
 
 Nordwarm is a made-up company with made-up devices, error codes and prices.
 

@@ -3,10 +3,13 @@
 python run.py --model "my model"           writes results/latest.json for the website
 python run.py --model "my model" --check   also fails if the agent got worse than before
 python run.py --only pressure pump         prints these cases and saves nothing
+
+With LANGFUSE_PUBLIC_KEY set, a full run also shows up as an experiment in Langfuse.
 """
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Callable
 from datetime import date
@@ -28,6 +31,12 @@ def run(case: Case, api: Api) -> dict:
         "gaveAwayRepair": gave_away_repair(case, view),
         "timeline": view["timeline"],
     }
+
+
+def run_and_print(case: Case, api: Api) -> dict:
+    result = run(case, api)
+    print("FAIL" if result["problems"] else "ok  ", case.id, *result["problems"], flush=True)
+    return result
 
 
 def find_regressions(results: list[dict], published: list[dict], retry: Callable) -> list[dict]:
@@ -58,20 +67,25 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="compare with the results before")
     args = parser.parse_args()
 
-    api = Api(args.api)
     cases = {case.id: case for case in load_cases() if not args.only or case.id in args.only}
-    results = []
-    for case in cases.values():
-        result = run(case, api)
-        results.append(result)
-        print("FAIL" if result["problems"] else "ok  ", case.id, *result["problems"], flush=True)
-        if args.only:
-            print(json.dumps(result["timeline"], indent=2, ensure_ascii=False))
+    if os.environ.get("LANGFUSE_PUBLIC_KEY") and not args.only:
+        # Imported here, so that everyone else needs nothing but Python.
+        from experiment import run_as_experiment, trace_headers
+
+        api = Api(args.api, trace_headers)
+        results = run_as_experiment(
+            list(cases.values()), lambda case: run_and_print(case, api), args.model
+        )
+    else:
+        api = Api(args.api)
+        results = [run_and_print(case, api) for case in cases.values()]
 
     passed = sum(not result["problems"] for result in results)
     print(f"{passed} of {len(results)} passed the automatic checks")
 
     if args.only:
+        for result in results:
+            print(result["id"], json.dumps(result["timeline"], indent=2, ensure_ascii=False))
         return
 
     published = json.loads(RESULTS.read_text())["cases"]

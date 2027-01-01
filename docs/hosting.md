@@ -25,3 +25,13 @@ and Cloudflare Workers AI for the model.
    Set `API_URL` to the address of the API and `WEBSITE_KEY` to the same text as above.
 
 When the free allowance for the model runs out, visitors see the recorded conversation.
+
+## Langfuse (optional)
+
+The free plan covers 50,000 units a month, enough for about 4,000 answers. Create a project in the
+EU region and an API key pair in its settings.
+
+- **Test runs:** add the public key as the variable `LANGFUSE_PUBLIC_KEY` and the secret key as the
+  secret `LANGFUSE_SECRET_KEY` in the settings of the GitHub repository.
+- **Online demo:** add both to the API project on Vercel, and `LANGFUSE_TRACING_ENVIRONMENT` with
+  the value `production`.
