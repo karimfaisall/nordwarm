@@ -44,6 +44,10 @@ export class OpenAiCompatibleModel extends ChatModel {
     super();
   }
 
+  get name(): string {
+    return this.endpoint.model;
+  }
+
   get timeoutMs(): number {
     return this.endpoint.timeoutMs * ATTEMPTS;
   }
@@ -99,7 +103,7 @@ export class OpenAiCompatibleModel extends ChatModel {
   }
 }
 
-function toWireMessage(message: ChatMessage) {
+export function toWireMessage(message: ChatMessage) {
   switch (message.role) {
     case 'assistant':
       return {

@@ -1,5 +1,5 @@
 import type { ArticleId, Slot } from '@nordwarm/contracts';
-import type { ToolCall } from '../agent/chat-model.js';
+import type { TokenUsage, ToolCall } from '../agent/chat-model.js';
 import type { ReplyProblem } from '../agent/reply-guard.js';
 import type { DeviceReading } from '../heating/devices.js';
 
@@ -11,9 +11,9 @@ import type { DeviceReading } from '../heating/devices.js';
 export type JournalEvent = Measured &
   (
     | { type: 'customer_spoke'; text: string }
-    | { type: 'model_called_tools'; calls: ToolCall[]; costUsd?: number }
-    | { type: 'agent_replied'; text: string; costUsd?: number }
-    | { type: 'reply_rejected'; problem: ReplyProblem; costUsd?: number }
+    | ({ type: 'model_called_tools'; calls: ToolCall[] } & ModelCall)
+    | ({ type: 'agent_replied'; text: string } & ModelCall)
+    | ({ type: 'reply_rejected'; text?: string; problem: ReplyProblem } & ModelCall)
     | { type: 'tool_rejected'; callId: string; reason: string }
     | { type: 'device_read'; callId: string; reading: DeviceReading }
     | { type: 'manual_searched'; callId: string; articles: ArticleId[] }
@@ -27,6 +27,16 @@ export type JournalEvent = Measured &
     | { type: 'emergency_raised' }
     | { type: 'resumed' }
   );
+
+/** An event as it was read back from the database. */
+export type RecordedEvent = JournalEvent & { recordedAt: string };
+
+/** Missing on conversations from before these were recorded. */
+interface ModelCall {
+  model?: string;
+  usage?: TokenUsage;
+  costUsd?: number;
+}
 
 interface Measured {
   /** How long the step took that recorded this. Missing on events from outside. */

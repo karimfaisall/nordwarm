@@ -15,14 +15,21 @@ export interface ToolDefinition {
   parameters: Record<string, unknown>;
 }
 
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
 export interface ModelTurn {
   text: string;
   toolCalls: ToolCall[];
-  usage: { inputTokens: number; outputTokens: number };
+  usage: TokenUsage;
 }
 
 /** The port the agent talks to. Adapters sit next to this file. */
 export abstract class ChatModel {
+  abstract readonly name: string;
+
   /** After this long, `complete` gives up. */
   abstract readonly timeoutMs: number;
 

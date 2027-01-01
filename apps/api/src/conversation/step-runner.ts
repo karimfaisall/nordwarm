@@ -62,14 +62,15 @@ export class StepRunner {
 
     const turn = await this.model.complete(toTranscript(journal, language), [...tools]);
     const costUsd = await this.budget.charge(turn.usage);
+    const call = { model: this.model.name, usage: turn.usage, costUsd };
 
     if (turn.toolCalls.length > 0) {
-      return [{ type: 'model_called_tools', calls: turn.toolCalls, costUsd }];
+      return [{ type: 'model_called_tools', calls: turn.toolCalls, ...call }];
     }
 
     const problem = checkReply(turn.text, language, systemPrompt(language));
-    if (problem) return [{ type: 'reply_rejected', problem, costUsd }];
-    return [{ type: 'agent_replied', text: turn.text, costUsd }];
+    if (problem) return [{ type: 'reply_rejected', text: turn.text, problem, ...call }];
+    return [{ type: 'agent_replied', text: turn.text, ...call }];
   }
 }
 

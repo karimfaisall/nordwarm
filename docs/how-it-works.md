@@ -23,7 +23,8 @@ that is still working, and works in a conversation that has ended.
 
 **Every step leaves a trace.** The journal also keeps how long each step took and what the
 model call cost. The staff page lists them under "How the agent worked", including answers
-that were blocked and tools that were refused.
+that were blocked and tools that were refused. With two keys set, each finished turn also goes
+to [Langfuse](https://langfuse.com), and so does every run of the test cases.
 
 The reasons behind the bigger choices are in [decisions](decisions).
 
@@ -37,6 +38,8 @@ The reasons behind the bigger choices are in [decisions](decisions).
   unusual words could slip through. It could still not change a price or a booking.
 - The limit per visitor counts addresses. Colleagues behind one office address share it, and
   someone who changes addresses gets around it. The daily budget still holds then.
+- Visitors' messages reach Langfuse if it is connected. Email addresses and phone numbers are
+  replaced first, but names and streets are not.
 - The daily budget is checked before every model call, but calls that run at the same moment
   don't see each other, so the total can end a few calls over it. When it runs out during a
   conversation, a colleague takes over.

@@ -1,5 +1,6 @@
 # Runs the 50 customer messages with the real model and fails if the agent got worse.
 # Needs the variable CLOUDFLARE_ACCOUNT_ID and the secret CLOUDFLARE_API_TOKEN.
+# With LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, the run also shows up in Langfuse.
 name: Agent quality
 
 on:
@@ -42,6 +43,9 @@ jobs:
       MODEL_NAME: '@cf/google/gemma-4-26b-a4b-it'
       # One run must not eat the free allowance the online demo needs.
       MODEL_DAILY_UNITS: 4000
+      LANGFUSE_PUBLIC_KEY: ${{ vars.LANGFUSE_PUBLIC_KEY }}
+      # The name Langfuse gives its own part of these traces.
+      LANGFUSE_TRACING_ENVIRONMENT: sdk-experiment
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -58,9 +62,14 @@ jobs:
         run: npm start --workspace apps/api &
         env:
           MODEL_API_KEY: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
       - run: curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused localhost:4000
+      - run: pip install -r evals/requirements.txt
+        if: vars.LANGFUSE_PUBLIC_KEY != ''
       - name: Run the test cases
         working-directory: evals
+        env:
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
         run: |
           set -o pipefail
           echo '```' >> "$GITHUB_STEP_SUMMARY"

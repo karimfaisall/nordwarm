@@ -20,6 +20,13 @@ const schema = z
     VISITOR_DAILY_CONVERSATIONS: z.coerce.number().int().positive().optional(),
     /** Shared with the website, which proves with it that it names the real visitor. */
     WEBSITE_KEY: z.string().default(''),
+    /** With both keys, every finished turn is sent to Langfuse. */
+    LANGFUSE_PUBLIC_KEY: z.string().default(''),
+    LANGFUSE_SECRET_KEY: z.string().default(''),
+    LANGFUSE_BASE_URL: z.url().default('https://cloud.langfuse.com'),
+    /** Set by Vercel. Shows which version of the agent a trace comes from. */
+    VERCEL_GIT_COMMIT_SHA: z.string().optional(),
+    LANGFUSE_TRACING_ENVIRONMENT: z.string().default('development'),
   })
   .refine((env) => env.MODEL === 'scripted' || (env.MODEL_BASE_URL && env.MODEL_NAME), {
     message: 'MODEL_BASE_URL and MODEL_NAME are required when MODEL is openai-compatible',

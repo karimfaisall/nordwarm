@@ -3,6 +3,7 @@ import type { ConversationView, Language } from '@nordwarm/contracts';
 import { ModelBudget } from '../agent/model-budget.js';
 import { findDevice } from '../heating/devices.js';
 import { mentionsGasSmell } from '../heating/gas-alarm.js';
+import { TurnTracer } from '../tracing/turn-tracer.js';
 import {
   ConversationRepository,
   JournalConflict,
@@ -32,6 +33,7 @@ export class ConversationService {
     private readonly steps: StepRunner,
     private readonly budget: ModelBudget,
     private readonly visitors: VisitorLimit,
+    private readonly tracer: TurnTracer,
   ) {}
 
   async start(
@@ -52,7 +54,7 @@ export class ConversationService {
       { id, language: input.language, deviceId: input.device },
       events,
     );
-    return this.get(id);
+    return this.viewAfter(id, events.length);
   }
 
   async get(id: string): Promise<ConversationView> {
@@ -105,6 +107,9 @@ export class ConversationService {
         conversation.journal.length,
         events.map((event) => ({ ...event, durationMs })),
       );
+      if (events.length > 0) {
+        return await this.viewAfter(id, conversation.journal.length + events.length);
+      }
     } catch (error) {
       await this.conversations.release(id, worker);
       if (!(error instanceof JournalConflict)) throw error;
@@ -132,13 +137,14 @@ export class ConversationService {
   private async raiseAlarm(id: string, message: string): Promise<ConversationView> {
     const { journal } = await this.load(id);
     if (replay(journal).emergency) return this.get(id);
+    const events = hear(message);
     try {
-      await this.conversations.append(id, journal.length, hear(message));
+      await this.conversations.append(id, journal.length, events);
     } catch (error) {
       if (error instanceof JournalConflict) return this.raiseAlarm(id, message);
       throw error;
     }
-    return this.get(id);
+    return this.viewAfter(id, journal.length + events.length);
   }
 
   private async append(
@@ -151,7 +157,18 @@ export class ConversationService {
     } catch (error) {
       throw error instanceof JournalConflict ? new NotPossibleNow() : error;
     }
-    return this.get(id);
+    return this.viewAfter(id, journal.length + events.length);
+  }
+
+  /**
+   * What to show after a write that made the journal `length` long. If that write ended the
+   * agent's turn, the turn is traced. Each write is saved once, so each turn is sent once.
+   */
+  private async viewAfter(id: string, length: number): Promise<ConversationView> {
+    const conversation = await this.load(id);
+    const journal = conversation.journal.slice(0, length);
+    if (!nextStep(replay(journal))) await this.tracer.trace({ ...conversation, journal });
+    return toView(conversation);
   }
 
   private async load(id: string): Promise<StoredConversation> {

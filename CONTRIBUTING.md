@@ -64,6 +64,9 @@ python run.py --model "my model"          # writes new results for the results p
 python run.py --model "my model" --check  # also fails if the agent got worse than before
 ```
 
+With `pip install -r requirements.txt` and the Langfuse keys from `apps/api/.env.example` set for
+both the API and the script, the run becomes an experiment in Langfuse.
+
 GitHub runs the check by itself every Monday and when a pull request changes the agent, once
 the repository has the variable `CLOUDFLARE_ACCOUNT_ID` and the secret
 `CLOUDFLARE_API_TOKEN`.

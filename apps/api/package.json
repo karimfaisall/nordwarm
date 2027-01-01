@@ -12,10 +12,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@langfuse/otel": "^6.3.0",
+    "@langfuse/tracing": "^6.3.0",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
     "@nestjs/platform-express": "^12.7.6",
     "@nordwarm/contracts": "*",
+    "@opentelemetry/api": "~1.9.1",
+    "@opentelemetry/sdk-trace-node": "^2.12.2",
     "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",

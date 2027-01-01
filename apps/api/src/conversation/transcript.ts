@@ -21,7 +21,7 @@ export function toTranscript(journal: JournalEvent[], language: Language): ChatM
   ];
 }
 
-function toMessage(event: JournalEvent): ChatMessage | null {
+export function toMessage(event: JournalEvent): ChatMessage | null {
   switch (event.type) {
     case 'customer_spoke':
       return { role: 'user', content: event.text };
